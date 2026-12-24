@@ -1,0 +1,1804 @@
+\documentclass[pmlr]{jmlr}
+\usepackage{times}
+\usepackage{booktabs,mathtools}
+\title[Sharp Mean Selection]{Sharp Mean Selection for Every Dimension and Budget}
+\newcommand{\authorcontact}{Mingyuan Gao\hfill
+  {\normalfont\small\href{mailto:ustc3919@mail.ustc.edu.cn}{\textcolor{black}{\texttt{ustc3919@mail.ustc.edu.cn}}}}}
+\author[Gao]{\authorcontact}
+\hypersetup{pdftitle={Sharp Mean Selection for Every Dimension and Budget},pdfauthor={Mingyuan Gao}}
+\makeatletter
+\let\ps@jmlrtps\ps@empty
+\let\originalsection\thesection
+\let\originalprefix\presectionnum
+\makeatother
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\cert}[1]{\textbf{C#1}}
+\newcommand{\idea}{\par\noindent\textbf{Proof idea.}\enspace}
+\newcommand{\result}[2]{\par\medskip\noindent\textbf{Theorem #1 (#2).}\enspace}
+\newcommand{\step}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\newcommand{\form}[2]{\begin{equation*}#2 #1\end{equation*}}
+
+\begin{document}
+\begingroup
+\makeatletter
+\def\jmlrpostauthor{\@endauthor\egroup\par\medskip}
+\makeatother
+\maketitle
+\endgroup
+
+{\small\noindent\textbf{Independent discovery.}\enspace
+Building on Xi Qin's lower bounds for adjacent counts, I conjectured
+the general formula in Theorem~1 and proved it for all sufficiently
+large dimensions, uniformly in the budget. Both the conjecture and
+the proof were independent of Qian Sun's work, which I first encountered
+in a subsequent literature search.
+My proof differs from Sun's. The key to lowering the dimension threshold
+to $25{,}000$ in Theorem~4 is a refinement of the moment method I
+developed in my original proof.\par}
+\smallskip
+
+\begin{abstract}
+A teacher sees a finite data set in $\RR^d$ and chooses exactly $n$
+examples, with repetition. A learner predicts with their mean.
+We determine the worst ratio of the minimum squared loss achievable
+by the teacher to the loss at the full mean. The answer for every dimension
+and budget is the maximum of at most $n$ algebraic expressions.
+We prove the upper bound by conditioning on a selected point
+or by constructing biased counts with prescribed error moments.
+The same quadratic controls an anchor count in one argument and the variance of an integer total in the other.
+The proof is computer-assisted.
+\end{abstract}
+\begin{keywords}
+data selection, empirical means, dependent rounding, moment problems
+\end{keywords}
+
+\section{Introduction}
+How well can a teacher convey the population mean using only equally
+weighted examples? This is Question 1 of \citet{hanneke2025}. Independent uniform
+sampling has expected excess loss equal to $1/n$ times the population
+variance. The teacher can always match this by sending the best sample.
+
+Even on the line, the mean can lie halfway between two feasible predictions.
+Put mass $1/(2n)$ at one point and the balance at a second point. Taking
+zero or one copy of the rare point is equally good. In higher dimensions
+the tie can involve a whole group of points. Our formula indexes these
+ties by the larger of two consecutive counts.
+
+\step{Related work and contribution}
+\citet[Proposition~C.6]{qin} obtains lower bounds by making two adjacent
+counts optimal. Theorem~1 shows that taking the maximum over these bounds
+and the two-point bound gives the exact value. \citet{sun} independently obtained
+the same formula and proved it when $d\le25$, $n\le10$, or $n\ge d$,
+and for all sufficiently large $d$ uniformly in $n$.
+Both approaches use a spherical reduction, derived here in Appendix~A.
+We cover all pairs $(d,n)$ by combining a slope induction for
+$d\le25{,}000$ with a moment argument for $d\ge25{,}000$.
+
+\section{The sharp value}
+Let $D$ be a nonconstant finite multiset in $\RR^d$, $m$ its mean, and
+$v=|D|^{-1}\sum_{z\in D}\|z-m\|^2$. Write $L_D(y)$ for the average
+squared distance to $y$. Since $L_D(y)=v+\|y-m\|^2$, the quantity of
+interest is
+\[
+ F(d,n)=1+\sup_{D:v>0}\ \min_{z_1,\ldots,z_n\in D}
+           \frac{\|n^{-1}\sum_i z_i-m\|^2}{v}.
+\]
+The supremum includes all finite multiplicities. Each of the $n$ choices
+ranges independently over the support of $D$.
+
+\result{1}{Sharp loss ratio}
+For $d\ge1$ and $n\ge2$ let $w_1=n/(2n-1)$.
+For each $2\le j\le \min(n,\lfloor d/2\rfloor)$ let $w_j$ be the smaller
+root of
+\[
+ F_j(w)=d(j-1)w^2-j\left[2(d-j)-\frac{d-2j+1}{n}\right]w
+             +\frac{j(d-j)(d-j+1)}d.
+\]
+Then, writing $W=\max_j w_j$ over these indices including $1$,
+\[
+                    \boxed{ F(d,n)=1+W/n. }
+\]
+For $n=1$, the value is $2$.
+
+For $d\le3$ the ratio is $1+1/(2n-1)$. In general,
+$\max\{n/(2n-1),1-(n-1)/d\}\le W<1$. Thus for fixed $n$ the independent
+sampling bound becomes sharp as $d$ grows. Finite multiplicities can
+approximate irrational weights in the examples below.
+
+\result{2}{Matching configurations from Qin's construction}
+For every admissible $j$ the supremum of the normalized squared error
+is at least $w_j/n$. For $j\ge2$ it suffices to use the origin and $d$
+vectors of equal mass whose Gram matrix is $I+t\one\one^\top$, $t>0$.
+
+\idea Fix $j\ge2$. Put $B=1+(2j-1)t$ and give each nonzero
+point mass $B/[2n(1+dt)]$. Let $m_i$ count the copies of the $i$th
+nonzero point and $J=\sum_i m_i$. Up to a term independent of the
+selection, $n^2$ times its squared error equals
+\[
+               \sum_i m_i(m_i-1)+t(J-j)(J-j+1).
+\]
+Both terms are nonnegative on integers and vanish for $j-1$ or $j$
+distinct nonzero points. The resulting error divided by the population
+variance is a ratio $P(t)/Q(t)$ of quadratics. At its maximum $c$ the
+discriminant of $P-cQ$ vanishes. It equals $16d(j-1)F_j(nc)$ with
+negative derivative at contact, selecting the smaller root. Appendix A
+checks the masses and the optimum. Branch one is the example above.
+
+\section{From geometry to a variance inequality}
+Fix the population mean and minimize variance over weights on the given
+sites. An extreme minimizer has at most $d+1$ affinely independent
+sites. A selection on this support works for the original data, whose
+variance is at least as large. Normalize to the unit circumsphere.
+For any matrix $Y$ of at most $d+1$ unit columns and $\mu\ge0$ of sum
+$n$, it suffices to find nonnegative integer counts $K$ of sum $n$
+with $\EE K=\mu$ satisfying
+\begin{equation}\label{eq:spherical}
+       \EE\|YK\|^2-\frac{n}{n+W}\|Y\mu\|^2\le nW .
+\end{equation}
+The vector $\mu$ arises by mixing optimal selections at a worst population
+weight. Appendix A derives this condition from stationarity and gives
+a second sufficient condition allowing biased counts. The two arguments cover overlapping ranges with common endpoint $d_0$ specified there.
+
+\step{The budget reduction}
+Write $f$ for a vector in $[0,1]^q$ of integer sum $k$. Define
+\[
+ V_Y(f)=\min_{\substack{X\in\{0,1\}^q,\ \one^\top X=k\\ \EE X=f}}
+              \EE\|Y(X-f)\|^2,\qquad r=\|Yf\|,\qquad u=k-r .
+\]
+Put $\beta=W/(n+W)$. Appendix J reduces \eqref{eq:spherical}
+in the first dimension range to
+\begin{equation}\label{eq:budget}
+                 V_Y(f)+\beta(n-u)^2\le nW
+         \qquad (q\le d,\ 1\le k<n).
+\end{equation}
+Splitting $\mu$ into integer and fractional parts explains $n-k+r$
+by the triangle inequality. To save one column, concentrate the integer
+mass at one anchor by convexity. If it too is fractional, stationarity
+gives two possible roots. An exchange and a mass constraint exclude the
+positive root. The negative root reduces by an affine substitution to
+the same quadratic that controls an integer variance in Appendix K.
+
+\section{Conditioning with a free slope}
+Conditioning changes the remaining geometry. To keep the induction
+independent of $n$, test the variance against every linear penalty $2pu$.
+
+\result{3}{Uniform slope bound}
+For $1\le d\le d_0$, any $q\le d$ unit columns, and any $f$ as above,
+\[
+                 V_Y(f)-2pu\le B_{d,k}(p),\qquad 0\le p\le1,
+\]
+where the explicit envelope of Appendix C satisfies, for $1\le k<n$,
+\[
+           B_{d,k}(p)\le p^2+n(W-p)^2/W .
+\]
+The second inequality is the budget comparison of Appendix I.
+Choosing $p=\beta(n-u)$ gives \eqref{eq:budget} directly.
+
+\step{The envelope}
+Starting from $p=1$, use $g_1=(1-p)^2$ and switch successively to
+\[
+ g_j(d,p)=\frac{j(d-j+1)}d-2jp+\frac{j(d-1)}{d-j}p^2
+\]
+at the smaller intersection with the preceding branch, stopping at
+$\min(k,\lfloor d/2\rfloor)$ for $d\ge4$ and $k\ge1$. The discriminant in $p$ of
+the budget bound minus $g_j$ is $4nF_j(W)/[(d-j)W]$ for $j\ge2$.
+This gives a perfect square at $W=w_j$. A uniform upward correction
+could spoil that contact. Instead, use a capped ramp near $p=1$. On
+sparse terminal branches freeze it at the switch and subtract a
+truncated quadratic in the distance to that switch. Its scale depends
+on $d-k$, unchanged when we delete an included point.
+
+\idea Maximize a positive violation using the fewest columns. Exclude
+integral marginals and endpoints. Write $\xi=Yf/r$. Stationarity on
+a smooth piece fixes $u$ via the derivative of the envelope. At a switch,
+the one-sided derivatives give an interval.
+
+At an interior extremum we may use an optimal law of $X$ for which
+\[
+       \EE[Y X\mid X_i=1]=(r-p)\xi+(1-c_i)y_i .
+\]
+The constants $c_i$ arise from a diagonal dual matrix for optimization
+over Gram matrices. After deleting column $i$, the remaining conditional
+mean has norm $r_i=\|(r-p)\xi-c_i y_i\|$. A supporting affine function
+for the minimum second moment gives the conditional variance exactly.
+Consequently, with $C=B_{d,k}(p)$, a violation implies
+\[
+ C+2pu+p^2-(1-c_i)^2
+   < V_i\le B_{d-1,k-1}(q_i)+2q_i(k-1-r_i)
+\]
+for \emph{every} choice of the child slope $q_i\in[0,1]$.
+
+\step{One deletion inequality}
+One slope suffices far from the terminal branch, whereas choosing it
+separately for each $i$ recovers a quadratic improvement near the end.
+After establishing positivity of the required denominators, weight
+the child inequalities by $f_i/c_i$. Only one reciprocal moment remains.
+Appendix B bounds it by $N/P$, where $P>0$ and $N$ depend only on
+parent data. Thus a violation would force
+\[
+ 0<A\sum_i f_i/c_i+R,\qquad
+ A\ge0\ \Longrightarrow\ AN+RP>0 .
+\]
+The slope choice enters through the two coefficients $A,R$.
+For a single branch $j$ we distinguish $k-j=0,1$ and $k-j\ge2$.
+At a switch with larger index $J$, either $k=J$ or the smaller index
+lies at least two steps from the end. The same inequality handles all
+these positions after the preliminary exchange test. Appendices C--H
+give the choices and show that they exhaust the possibilities.
+
+\step{One estimate for two ranges}
+Let $N_l$ be the allowed number of columns at layer $l$, with
+$N_l>l$ and $N_{l-1}\ge N_l-1$. Put $F_0=0$ and
+$F_l=l(N_l-l)/(N_l-1)$. While these values increase strictly, a layer of size $k$ on at most $N_k$ columns satisfies
+\[
+     V_Y(f)+\frac{r^2}{\sum_{l=1}^k(F_l-F_{l-1})^{-1}}\le F_k .
+\]
+At an interior maximum this follows by exchanging two labels.
+Deleting a sure selection at the boundary adds one summand to the
+denominator by Cauchy--Schwarz. This induction is independent of the
+slope bound. Allowing $N_l$ to grow with $l$ supplies the initial
+layers of that bound. Keeping it fixed gives the next application.
+
+\section{Integer moments in high dimension}
+\result{4}{Uniform high-dimensional bound}
+For every $d\ge d_0$ and $n\ge2$, $F(d,n)\le1+W/n$.
+
+\idea For small budgets, fixing $N_l=d+1$ in the harmonic estimate
+controls the variance of adjacent integer counts in \eqref{eq:spherical}.
+The increments of $F_l$ then form an arithmetic progression. Comparing
+their harmonic and arithmetic means gives the desired bound up to
+budgets of order $d^{2/3}$ (Appendix K).
+
+For larger budgets put $x=W$ and let $\lambda$ be $n$ times the
+population weights after support reduction. We seek nonnegative
+integer counts of sum $n$ with
+\begin{equation}\label{eq:target}
+ \EE[(K-\lambda)(K-\lambda)^\top]
+     \preceq x\left(\diag\lambda-\lambda\lambda^\top/n\right).
+\end{equation}
+Pairing with $Y^\top Y$ gives the desired inequality in expectation.
+Allowing bias matters for small targets. A Bernoulli variable with
+small mean $t$ has variance $t(1-t)>x t(1-t/n)$.
+
+\subsection{Choosing a bias and locating the obstruction}
+To attain the diagonal in \eqref{eq:target} with a Bernoulli count,
+its success probability must be $t(1+b(t))$, where
+\[
+       b(t)=\frac{(1-x/n)t-(1-x)}{1-2t},\qquad 0\le t<1/2.
+\]
+Extend $b$ by $+\infty$ beyond this range. Choose the smallest
+$r\ge0$ for which $\beta_i=\min(r,b(\lambda_i))$ satisfies
+$\sum_i\lambda_i\beta_i=0$. This clipping balances the deficits of the
+small sites against the larger sites. Define $V_b=\sum_i\lambda_i\beta_i^2$.
+
+For groups of targets with totals $T_j$ and relative biases $u_j$, write
+$A_j=T_j u_j$. The desired group covariance is
+\[
+     x\diag T-xTT^\top/n-AA^\top .
+\]
+The cost of the bias is a rank-one subtraction. Before rounding, its
+feasibility is controlled by $\sum_j T_j u_j^2\le x$. To produce integer
+counts, we must pay for replacing individual biases by group biases and
+for rounding. A sum-preserving rounding has covariance with zero row
+sums, so the latter cost depends on the \emph{range} of the biases.
+Appendices L and M construct a law with bounded support and split the
+groups back into sites.
+
+\step{Where concentration comes from}
+If this construction fails, little of $x$ can remain after paying for
+$V_b$. Let $k$ solve $b(k)=r$, and let $z$ maximize
+$G(t)=t(r-b(t))^2$ on $[0,k]$. At most $d$ sites are below the
+threshold. List them as $t_i$, padding with zeros. Balance gives
+\[
+             V_b=\sum_{i=1}^d G(t_i)-nr^2
+              \le dG(z)-nr^2\le x .
+\]
+The last step compares with an equal list via the polynomials $F_j$.
+Setting $y_i=t_i/z-1$ and $\alpha=2z/(1-2z)$ gives the exact identity
+\[
+ \frac{G(z)-G(t_i)}{G(z)}
+ =y_i^2\left(\frac{1+\alpha}{1-\alpha y_i}
+          -\frac{1+y_i}{4(1-\alpha y_i)^2}\right).
+\]
+The factor in parentheses is bounded below by $1/4$. Consequently, a
+small gap forces concentration, counting even the padded zeros.
+
+Trim the extremes and group the center using a uniformly shifted grid in
+cumulative mass. The expected distance to the next grid line is half a
+step. Cheaper grouping forces a smaller gap, narrowing the central range
+and making the next grouping cheaper (Appendix N).
+
+\step{One construction for several groupings}
+Sample the exterior first and regress the central counts on its
+realized deviation. For each linear test of covariance, reserve the
+worst cost of rounding the central total and then the groups at fixed
+sum. Construct a real vector with the remaining covariance. After
+rounding, separation gives the prescribed moments. This works with
+or without exterior sites and with a large site reserved for the
+remainder (Appendix L).
+
+\subsection{The last integer constraint}
+Let $T=\sum t_i$, $s=T/d$, $B=\sum t_i b(t_i)$ and
+$D=\sum_i(t_i/s-1)^2$. The desired total number
+of selected small sites has mean $\mu=T+B$ and variance
+\[
+              V=xT(1-T/n)-B^2.
+\]
+An integer variable of mean $\mu$ must have variance at least
+$\rho(\mu)=\{\mu\}(1-\{\mu\})$. In the concentrated regime, Appendix K proves this inequality for the
+equal list with the same total. Moreover, at
+successive half-integer means the lower bound is $1/4$. Interpolating
+between them controls the variance loss by a constant times $1/T$.
+For unequal targets, the exact gain in the total bias is
+\[
+ B-ds b(s)=b'(s)\sum_i\frac{(t_i-s)^2}{1-2t_i}.
+\]
+Comparing this gain with the within-group cost forces $D$ to be small
+enough to rule out even one padded zero (Appendix O). Only one large
+site remains. Sample the exceptional small sites first, then realize
+the total on three consecutive integers conditional on those sites.
+
+Both the splitting of groups and this last construction call for the
+same operation. Given the number of selected sites, prescribe conditional
+means and allocate the required pair moments across the possible counts.
+Infeasibility would be witnessed by a quadratic nonnegative on every
+subset of the prescribed size. Pairing selected and unselected sites at
+random reduces the test to one on independent signs. The resulting
+bounds place the prescribed moments in the convex hull of the layer.
+The large site receives the remainder (Appendix P).
+
+Theorem 3 with the budget reduction and Theorem 4 cover all dimensions.
+Theorem 2 gives the reverse inequality, proving Theorem 1.
+A natural question is whether a single slope envelope suffices in every dimension.
+
+\clearpage
+\section*{AI usage}
+I selected Question~1 of \citet{hanneke2025}, set the overall proof
+strategy, and guided the development of the arguments. I used GPT-6.3
+Astra to help develop and complete all the main proofs.
+
+Working from existing mathematical drafts, I also used OpenAI Codex
+(GPT-6) to explore uniform induction arguments, simplify numerical
+certificates, check calculations, and prepare the English manuscript
+and code package. During revision, I used Codex to combine the deletion
+and moment arguments, check algebraic identities, and run the
+verification scripts.
+
+I asked several flagship AI models, including those from the GPT, Gemini,
+and DeepSeek families, to check the proofs independently, each at its
+highest available reasoning setting. Every model reported that the proofs
+passed its checks. The proofs have not yet been independently verified by
+a human or formalized in a proof assistant. I take responsibility for the
+mathematical arguments and the verification software.
+
+\begin{thebibliography}{9}
+\bibitem[Hanneke et al.(2025)]{hanneke2025}
+Steve Hanneke, Shay Moran, Alexander Shlimovich, and Amir Yehudayoff.
+Open problem: Data selection for regression tasks.
+PMLR, volume 291, pages 6225--6229, 2025.
+\url{https://proceedings.mlr.press/v291/hanneke25e.html}.
+\bibitem[Sun(2026)]{sun}
+Qian Sun. \emph{Sharp Values for Mean Selection by Dimension and Selection Budget}.
+Version 1, Zenodo, 2026. \url{https://zenodo.org/records/25336624}.
+\bibitem[Qin(2026)]{qin}
+Xi Qin. \emph{Data Selection for Regression Tasks: Exact Finite Values
+and Uniform Budget Asymptotics~\ldots} Version 2, 2026.
+\href{https://zenodo.org/records/23590264}{Zenodo record 23590264}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+
+\section{Candidate roots and two sufficient conditions}
+Throughout the proofs $d_0=25000$. All terminating decimals in inequalities
+denote exact rationals. The attachment identifiers are listed in Appendix Q.
+
+\step{Root bounds}
+For $n=1$ take a nearest point, with equality for two equally weighted points.
+At $n=j\ge2$ the roots are $(d-j+1)/d$ and $j(d-j)/(d(j-1))$, in that order.
+Increasing $n$ lowers $F_j$ on the positive axis. Thus
+$0<w_j\le(d-j+1)/d$ and $F_j((d-j+1)/d)\le0$.
+In particular $1-(n-1)/d\le W<1$ by taking branch $n$ when $2n\le d$
+and using $(n-1)(2n-1-d)\ge0$ and branch one otherwise.
+
+\step{Proof of Theorem 2}
+The first branch follows by rounding the mass $1/(2n)$ at $1$ to either
+$0$ or $1/n$, the balance being at zero. For branch $k\ge2$ let
+$B=1+(2k-1)t$, $x=B/[2(1+dt)]$, and assign mass $x/n$ to each column
+of a matrix with Gram matrix $I+t\one\one^\top$. Give the origin the balance.
+With $J=\sum m_i\le n$, the squared error times $n^2$ is
+\[
+ \sum m_i(m_i-1)+t(J-k)(J-k+1)+\frac{dB^2}{4(1+dt)}-tk(k-1).
+\]
+For $t>0$ the first two terms are nonnegative and vanish for $k$ or $k-1$
+distinct columns. Dividing by $n^2$ times the variance gives $P/Q$ with
+$P=dB^2-4tk(k-1)(1+dt)$ and $Q=dB[2n(1+t)-B]>0$.
+For $l=d-2k$, $h=n-k$, differentiation gives
+\[
+ R(t)=\frac{P'Q-PQ'}{4d(k-1)}
+ =k(l+1)+hl-2dht-[k(l+1)+h(4k^2+(4k-1)l)]t^2.
+\]
+Its positive zero maximizes $P/Q$ and satisfies $dx<n$, equivalently
+$t>t_0=(d-2n)/[d(2h+1)]$. Indeed if $t_0>0$ then
+\[
+ d^2(2h+1)^2R(t_0)
+ =4n(l+1)[k(d-k)+hk(3d-2k-1)+h^2(d^2+l)]>0 .
+\]
+At the maximum $c$, $P-cQ$ has a double root and negative leading coefficient
+$a_2$. Its discriminant is $16d(k-1)F_k(nc)$, with derivative in $c$
+equal to $4a_2Q<0$ at contact. Thus $nc=w_k$. The minimum over finitely
+many counts is continuous in the weights. Approximation by positive rational
+weights and clearing denominators gives the multiset assertion.
+
+\step{A quadratic for two upper bounds}
+For admissible branch $j+1\ge2$ put $w=\min(W,1-j/d)$ and define
+\form{\tag{A1}}{\begin{aligned}
+ Q_j(w,T)&=q_j(w)T^2-2j\big(w+(j+1)/d\big)T+j(j+1),\\
+ q_j(w)&=2w-1-w/n+\big[(2j+1)(1+w/n)-2w\big]/d .
+\end{aligned}}
+Then $Q_j(w,T)\ge0$ for every real $T$. In fact $w_{j+1}\le w\le1-j/d$,
+so its discriminant $4jF_{j+1}(w)/d$ is nonpositive. The positive
+constant and nonzero linear coefficient force $q_j(w)>0$.
+We use (A1) in both J and K.
+
+\step{Common reduction}
+Fix the mean and minimize the second moment on the original support.
+An extreme minimizer has at most $d+1$ affinely independent sites.
+This only decreases the variance and restricts the choices. Zero variance
+is immediate. Write $Y$ for the site matrix, $\lambda$ for the weights
+times $n$, and $K$ for nonnegative integer counts summing to $n$.
+Either of the following conditions gives the upper bound.
+\form{\tag{M}}{\EE[(K-\lambda)(K-\lambda)^\top]
+ \preceq W(\diag\lambda-\lambda\lambda^\top/n).}
+Indeed pairing with $Y^\top Y$ gives $\EE\|Y(K-\lambda)\|^2\le nWv$.
+Merging colocated sites preserves (M) by linearity. If one count is
+filled by the nonnegative remainder, its error is minus the sum of the
+others, so the bound on the other coordinates extends to the whole matrix.
+
+Alternatively, for every matrix of at most $d+1$ unit columns and every
+$\mu\ge0$ of sum $n$, require a law with $\EE K=\mu$ and
+\form{\tag{B}}{\EE\|YK\|^2-\gamma\|Y\mu\|^2\le nW,\qquad
+ \gamma=n/(n+W),\quad\beta=1-\gamma.}
+To see sufficiency, normalize the support to its circumsphere in its affine
+hull. Since $v=1-\|Y\lambda\|^2/n^2$, maximize over the weight simplex
+\[
+ \min_K\bigl(\|YK\|^2-2\langle YK,Y\lambda\rangle
+               +\gamma^{-1}\|Y\lambda\|^2-nW\bigr).
+\]
+At the boundary discard zero weights and apply induction on support size,
+starting at one site. At an interior maximum the projected gradients of the
+active functions have zero in their convex hull, or all could be increased.
+Mix the active counts accordingly, with mean $\mu$. Then
+$Y\mu-\gamma^{-1}Y\lambda$ is perpendicular to all column differences
+and belongs to their span since the center lies in the affine hull.
+It vanishes. This mixture minimizes the second moment at fixed mean,
+as the linear term has fixed expectation. The maximum therefore equals
+the left side of (B) minus $nW$ for this law and is nonpositive.
+
+\section{Extrema and one deletion inequality}
+\subsection{A law at an extremum}
+Let $Y$ have $m\le d$ unit columns $y_i$. For $f\in[0,1]^m$ of integral sum $k$, take $X$ on the binary layer of size $k$. Put
+\form{}{r=\|Yf\|,\qquad u=k-r,\qquad
+V=\min_{\mathbb E X=f}\mathbb E\|Y(X-f)\|^2,\qquad
+\Psi_G(f)=V+r^2,\quad G=Y^\top Y.}
+Every such $f$ is feasible, since two fractional coordinates admit opposite perturbations. The lower hull of $(x,x^\top Gx)$ gives $\Psi_G$, convex, continuous and piecewise affine in $f$, and $k$-Lipschitz in $G$ in operator norm. The correlation matrices form a compact set, all realizable in dimension $m$.
+
+Maximize $\Psi_G(f)+F(r^2)$ over $G,f$. Assume the maximizer has interior marginals and affinely independent columns. For the slope problem $F(v)=-v+2p\sqrt v$. If $p>0$ then $r>0$, since at zero opposite perturbations of a pair by $\pm t$ increase the objective on average by at least $2pt\|y_i-y_j\|-t^2\|y_i-y_j\|^2$. Put $a=p/r$ (zero for $p=0$). We need only $F'(r^2)=-\gamma=a-1$, allowing also constant $a$ and linear $F$.
+
+For fixed $f$ there are finitely many optimal extreme laws $\pi_\nu$. With $W_\nu=\EE_{\pi_\nu}XX^\top-\gamma ff^\top$, the derivative toward any correlation matrix $G'$ is $\min_\nu\langle G'-G,W_\nu\rangle\le0$. The vectors of these inner products form a convex compact set disjoint from the open positive orthant. Separating gives nonnegative weights, normalized to sum to one. The mixture is optimal and makes $G$ maximize $\langle G',W\rangle$ for $W=\EE XX^\top-\gamma ff^\top$.
+
+Let $\eta_i=(GW)_{ii}$. Perturb the columns to $(y_i+t x_i e)/\sqrt{1+t^2x_i^2}$ for a common unit vector $e$ orthogonal to them. Nonpositive second variation gives $D_0=\diag\eta-W\succeq0$. Since $\operatorname{tr}(GD_0)=0$, $YD_0=0$. Affine independence gives nullity at most one for $Y$, so $D_0=zz^\top$, possibly zero. Set $s=\sum z_i\ge0$ and $b=1-ak$. Diagonals, row sums and $\sum\eta_i=V+ar^2$ give
+\form{\tag{B1}}{\begin{gathered}e_i=f_i-\eta_i=\gamma f_i^2-z_i^2=bf_i-sz_i,\\ \sigma=s^2=V-a(k^2-r^2),\qquad Yz=0.\end{gathered}}
+
+Any affine minorant supporting $\Psi_G$ at $f$ plus $F$ still has a maximum there, so the minorant has tangential gradient equal to the projection of $2\gamma Gf$. Evaluation at each layer point gives $\|Yx-\gamma Yf\|^2\ge V+a^2r^2$. Equality holds on the support by expectation. Thus $R=YX-\gamma Yf$ has constant norm there and $\EE[X_iR]=\eta_i y_i$ by $YD_0=0$. The separation, rank and support arguments also hold for a translated layer, replacing $X,f$ throughout by counts and their means. The binary diagonal identity applies only to untranslated coordinates.
+
+Swapping $i,j$ on the support cannot lower the squared norm. Hence $(X_i-X_j)\langle R,y_i-y_j\rangle\le (1-G_{ij})(X_i-X_j)^2$. Taking expectations and dividing by $1-G_{ij}>0$ gives $\eta_i+\eta_j\le\EE(X_i-X_j)^2$. Substitute $\EE X_iX_j=\gamma f_i f_j-z_i z_j$ for the first inequality below and sum over pairs for the second.
+\form{\tag{B2}}{(z_i-z_j)^2\le\gamma(f_i-f_j)^2,\qquad
+\sigma+ak^2=V+ar^2\le\frac{k(m-k)}{m-1}\le\frac{k(d-k)}{d-1}.}
+
+\subsection{Common moment test}
+Suppose $2\le k<m$, $0\le p\le1$ and $V-2pu>C=B_{d,k}(p)$ for the envelope in C at such a maximum. Write $D=1-p$. From (B2), $\sigma\ge0$ and $r\le k$,
+\form{\tag{B3}}{\mathcal E:=\frac{k(d-k)}{d-1}-C-p(k+u)>0,\qquad \frac{k-1}{m-1}\le b\le D.}
+
+Thus $p<1$ and $\gamma>0$. For deletion assume $p>0$, so $r>kp$. Write $S_0=C-pu^2/r$ so $\sigma>S_0$, and put
+\form{}{\begin{aligned}
+P&=r(\gamma S_0-b^2)=(r-p)(C-D^2)-p(u-D)^2,\qquad z_*=r-p,\\
+N&=r[(d-1)S_0-bk]=(d-1)(rC-pu^2)-k(r-kp),\\
+M&=bk-S_0=kD-pu-C,\qquad U=bu-S_0=Du-C .
+\end{aligned}}
+Only after proving $P>0$ do we use the following argument. Then $S_0>0$ and (B2) yields $b^2<\gamma\sigma\le(k-1+b)(b-(k-1)/(m-1))$, whence $b>(k-1)/(m-2)$. By (B1), $z_i=s/2\pm\sqrt{\sigma/4-bf_i+\gamma f_i^2}$. The radical exceeds $\sqrt\gamma|f_i-b/(2\gamma)|$, excluding mixed signs by (B2). Taking all plus signs contradicts $\sum z_i=s$. The minus root is strictly concave in $f_i$, zero at zero with derivative $b/s$. Thus
+\form{}{0<c_i=e_i/f_i=b-sz_i/f_i=f_i\big(\gamma-(b-c_i)^2/\sigma\big)<\gamma .}
+Multiply by $\sigma/c_i$ and sum using $\sum f_i c_i=bk-\sigma$ to obtain
+\form{}{J_f:=\sum_i f_i/c_i=\frac{(m-1)\sigma-bk}{\gamma\sigma-b^2}
+<\frac{(m-1)S_0-bk}{\gamma S_0-b^2}\le N/P .}
+Indeed the derivative has numerator $b[(k-1)-(m-2)b]<0$. For $\xi=Yf/r$ let $h_i=1-\langle y_i,\xi\rangle\in[0,2]$. Since $Yz=0$,
+\form{\tag{B4}}{\sum f_i h_i=u,\qquad \sum f_i c_i<M,\qquad
+0\le\sum f_i c_i h_i=bu-\sigma<U .}
+Condition on $X_i=1$ and remove column $i$. The law remains optimal at its new marginals, since replacement would otherwise improve the original law. Using $\EE[R\mid X_i=1]=(1-c_i)y_i$ and constant norm gives the child mean length and variance
+\form{\tag{B5}}{\begin{aligned}
+r_i&=\|z_*\xi-c_i y_i\|=\sqrt{(z_*-c_i)^2+2z_*c_i h_i}\ge z_*-c_i+c_i h_i,\\
+V_i&=V+p^2-(1-c_i)^2>L_0+2c_i-c_i^2,\qquad L_0=C+2pu+p^2-1 .
+\end{aligned}}
+\step{Deletion test} Suppose $V_i\le a_0+c_i(a_1+a_2h_i)+c_i^2(a_3+a_4h_i)+E_i$, with $a_3\ge-1$, $a_4\ge0$ and $\sum(f_i/c_i)E_i\le e_0J_f+e_1$. Weight (B5) by $f_i/c_i$, sum and use (B4). Then
+\form{\tag{B6}}{\begin{aligned} A&=a_0-L_0+e_0,\quad R=(a_1-2)k+a_2u+(1+a_3)M+a_4U+e_1,\\
+0&<AJ_f+R,\qquad A\ge0\ \Longrightarrow\ AN+RP>0.\end{aligned}}
+
+Every case below is therefore excluded by $\mathcal E\le0$, or by $P>0$ together with either $U\le0$ or a valid pair satisfying
+\form{\tag{B7}}{A>0,\qquad AN+RP<0.}
+
+\subsection{A harmonic bound for both dimension ranges}
+For integers $N_l>l$, $N_{l-1}\ge N_l-1$ for $2\le l\le i$, suppose $F_0=0$ and $F_l=l(N_l-l)/(N_l-1)$ are strictly increasing. Then at layer $i$ with at most $N_i$ columns,
+\form{\tag{BH}}{V+r^2/H_i\le F_i,\qquad H_i=\sum_{l=1}^i(F_l-F_{l-1})^{-1}.}
+
+Layer one gives equality. Induct on $i$, choosing a positive maximum violation with the fewest columns. Delete sure zeros. For a sure one delete its column and apply induction with $\|v+y_j\|^2/H_i\le\|v\|^2/H_{i-1}+F_i-F_{i-1}$. Affine dependence allows movement to the boundary preserving $Yf$ and $\sum f_i$ without decreasing the violation by convexity. Now (B2) with $a=1/H_i$ is a contradiction. For $N_l=a_0+l$ and $a_0\ge2$, summation gives
+\form{}{(F_l-F_{l-1})^{-1}=\frac{(a_0+l-1)(a_0+l-2)}{a_0(a_0-1)},\qquad
+H_i=\frac{i(a_0+i-1)}{a_0}+\frac{i(i^2-1)}{3a_0(a_0-1)}.}
+
+\section{The slope induction}
+\subsection{Envelope and analytic starting range}
+For $d\ge4$, $1\le j\le\lfloor d/2\rfloor$, define
+\form{}{\begin{aligned}
+C_j&=j(d-j+1)/d,\qquad T_j=j(d-1)/(d-j),\quad u_j=j-T_jp,\\
+g_j(d,p)&=C_j-2jp+T_jp^2,\qquad Z_j=(d-j)(d-j+1),\\
+t_j(d)&=\big[Z_j-\sqrt{Z_j(j-1)(j-2)}\big]/[d(d-1)]\qquad(j\ge2).
+\end{aligned}}
+For $k>0$ define $G_{d,k}$ by starting at $g_1=D^2$ as $p$ decreases from one, switching to $g_j$ at $t_j$, and stopping at index $\min(k,\lfloor d/2\rfloor)$. Only $t_2=1-2/d$ is tangential. Appendix H derives all knot and monotonicity properties directly from these definitions.
+
+Use $G_{d,k}=g_1$ for $d\le3,\ k>0$. Take $B_{d,0}=0$, $B_{d,1}=g_1$, and $B_{d,k}=g_1$ for every positive layer if $d\le3$. Otherwise put
+\form{}{\begin{gathered}s=\max\{1000,d-k,\lceil47d/50\rceil\},\quad a_s=\sqrt{1000/s},\\ \delta_s(p)=\min\{1/(10s),\,a_s(.16a_s-D)_+/600\}.\end{gathered}}
+
+Use $B_{d,k}=G_{d,k}+\delta_s$ except when $k/d\le.06$, $d-k\ge1000$ and $p\le\tau=t_k(d)$ simultaneously. There freeze the terminal correction and subtract a penalty,
+\form{\tag{C1}}{\begin{gathered} B_{d,k}=g_k(d,p)+\delta_s(\tau)-\frac{k}{d^2}\Phi(d(\tau-p)),\\
+\Phi(w)=\frac3{80}\begin{cases}w(16-w)&0\le w\le8,\\64&w\ge8.\end{cases}\end{gathered}}
+
+We prove the first assertion of Theorem 3,
+\form{\tag{C2}}{V-2pu\le B_{d,k}(p)\qquad(m\le d,\quad0\le p\le1,\quad1\le d\le25000).}
+
+In the least failing dimension maximize the violation over all column counts, layers, columns, marginals and slopes, minimizing the column count among ties. Compactness and continuity give existence. Layer zero is trivial, layer one follows from $V-2pu=D^2-(r-p)^2$. Delete sure zeros. Removing a sure one preserves $V$ and cannot increase $u$. Appendix D shows from the definitions that keeping $d$ or decreasing it by one does not increase the envelope for at least one choice. This contradicts minimality of the column count or induction. Exclude affine dependence as for (BH). Thus $2\le k<m$ and (B3) applies.
+
+At $p=0$ use $k(d-k)/(d-1)\le C_{\min(k,\lfloor d/2\rfloor)}$, or the bound one if $d\le3$. In (C1) the margin $k(k-1)/[d(d-1)]$ exceeds $12k/(5d^2)$ if $k\ge4$. For $k=2,3$ we have $1-\tau\le3k/d<a_s/10$, giving $\delta_s(\tau)=1/(10s)>12k/(5d^2)$. Thus $0<p<1$.
+
+Write $j_\pm$ for the active indices on the right and left and $\epsilon_\pm$ for half the corresponding derivatives of the correction. Maximality gives
+\form{\tag{C3}}{u_{j_+}-\epsilon_+\le u\le u_{j_-}-\epsilon_- .}
+The ordinary half-derivatives are zero or $a_s/1200$, the latter only when $D\ge a_s/10$, so both are at most $D/120$. Inside (C1) use $(k/2d)\Phi'(d(\tau-p))$, equal to $3k/(10d)$ at the right endpoint from the left.
+
+For $d\le3$ only $k=2,m=3$ remains, with $u=D$ and $V+pr>1+p$, impossible. For $d\ge4$ on the first piece or at $t_2$ both uncorrected half-derivatives equal $-D$. If freezing starts there, $k=2,d\ge1002$ and the right correction is capped, contradicting the derivative bounds. Otherwise $u=D-\epsilon$, $0\le\epsilon\le1/1200$. Thus $\mathcal E\le(k-1)(D-k/(d-1))+p\epsilon\le-2/[d(d-1)]+p\epsilon$. Positive $\epsilon$ requires $1-2/d\le p\le1-.1a_s$, forcing $d\le20$ since $s\le\max(1000,d)$, still impossible.
+
+For $p\ge.84$, (B3) gives $k\le1+.16(d-1)$, impossible for $d\le7$ and otherwise implying $k<\lfloor d/2\rfloor$. Frozen positions already meet this restriction. Else $p<.84$ with no correction, so $u$ is a convex combination of active $u_j$. Substituting into (B3), some active index satisfies
+\form{\tag{C4}}{(k-j)[(d-1)D-k-j+1]>j(j-1)/d .}
+Hence $2\le j<k$, $k+j<d$ and $p\ge t_{j+1}$. In particular $h=d/2-j\ge1$. The estimate $\sqrt{(d-j)(d-j-1)j(j-1)}\le(d-j)j-d/2$ gives
+\form{}{k+\frac{j(j-1)}{d(k-j)}<d-j-(d-1)t_{j+1}\le d/2+(h-2h^2)/d .}
+Thus $k<d/2$. If $d=2v+1,k=v$, setting $l=v-j\ge1$ forces $v^2-(3l+1)v+2l^3+2l^2+l/2<0$, but the discriminant $1+4l+l^2-8l^3$ is negative. Hence $k<\lfloor d/2\rfloor$ and $k\ge3$ here. This covers all $d\le7$.
+
+\subsection{Choosing the child bound}
+Now $d\ge8$, $2\le k<\lfloor d/2\rfloor$. After establishing $P>0$, write $z=r-p$ for $z_*$. By induction
+\form{\tag{C5}}{V_i\le B_{d-1,k-1}(q_i)+2q_i(k-1-r_i),\qquad 0\le q_i\le1 .}
+The following substitutions into (B6) suffice. For a common slope $q$ and $B_{d-1,k-1}(q)\le B'$, project as in (B5) to get
+\form{\tag{C6}}{A=D^2-C+B'+2(q-p)(u-D),\qquad R=M-2k+2qr=-kD-3pu-C+2(q-p)r.}
+More generally suppose for $0\le q_i\le q$ we have
+\form{}{V_i\le C'+\delta'+Tq^2-2qr_i-2(\Lambda-r_i)(q-q_i)+H(q-q_i)^2+E_i,\quad
+\Lambda=Tq+b_*,\quad H\ge1,}
+The parameters $C',\delta',T,q,b_*,H$ are common to all labels. Add $(e_0,e_1)$ as in (B6) after computing the coefficients. At $q_i=q$ take $A_q=C'+\delta'+Tq^2-2qz-L_0$ and $R_q=M-2k+2qr$. For $q_i=q-\theta c_i$, $0\le\theta\le q$, projection gives coefficients $H\theta^2-2\theta\ge-1$ and $2\theta$ on $c_i^2,c_i^2h_i$, respectively. Thus
+\form{\tag{C7}}{A=A_q,\qquad R=R_q+2\theta[k(z-\Lambda)-M+U]+H\theta^2 M.}
+If $Hq\ge\Lambda\ge0$ take $q-q_i=(\Lambda-r_i)_+/H$. The terms starting at $-2qr_i$ before $E_i$ sum to
+\form{}{-2(q-\Lambda/H)r_i-(r_i^2+\Lambda^2)/H+(r_i-\Lambda)_+^2/H .}
+When $z\ge c_i$, take $l\ge(z-\Lambda)_+$. Convexity of $(\sqrt X-\Lambda)_+^2$ in $X$ and the chord in $h_i$ from zero to two give $(r_i-\Lambda)_+^2\le l^2+l c_i h_i+c_i^2 h_i/2$. Project the linear term and use the exact square in (B5). This yields
+\form{\tag{C8}}{A=A_q+\frac{l^2-(\Lambda-z)^2}H,\qquad
+R=R_q+\frac{2(z-\Lambda)r-M+l u+U/2}H .}
+Finally, $V_i\le C'-r_i^2/T+E_i$ with $T\ge1$ directly gives
+\form{\tag{C9}}{A=C'-z^2/T-L_0,\qquad R=M-2k+(2zr-M)/T .}
+\section{Long ranges and deterministic coordinates}
+\subsection{One test for two ranges}
+On a single piece take its index $j$, and at a switch $p=t_{j+1}(d)$ take the smaller index $j$. Suppose $k\ge j+2$, so $j\ge2$ and $d\ge2j+6$. Write $z_0=j/d$. Since $p\ge t_{j+1}>t_k$ the parent correction is $\delta=\delta_s(p)\ge0$. Take
+\form{}{q=\min\{t_j(d-1),\,p+(2-3z_0)/d\}.}
+Knot monotonicity gives $t_{j+1}(d-1)<q\le t_j(d-1)$. Thus the child uses $g_j(d-1,q)+\delta_{s'}(q)$ with $s'=\max\{1000,d-k,\lceil.94(d-1)\rceil\}$.
+
+Bounding the radical at $t_{j+1}$ by $(d-j)j$ gives $D\le3z_0$. The parent half-derivative is at most $D/120\le z_0/40$, hence $u_j-z_0/4\le u\le u_j$ on one piece, with upper bound $u_{j+1}$ at the switch. Since $q-p\le2/d$ and the correction slope on $[p,q]$ is at most $D/60$, the increase at fixed $s$ is at most $z_0/(10d)$, also if $q<p$. A parameter change requires $s'=s-1$, $d\ge1001$. Writing the ramp as $(4/(15s)-a_s(1-q)/600)_+$ bounds the extra cost by $4/(15ss')<1/(3d^2)$. The combined cost is at most $j/d^2$.
+
+Use $B'=g_j(d-1,q)+\delta+j/d^2$ in (C6). For both intervals of $u$, attachment \cert{01} implies $P>0$ and (B7) whenever $\mathcal E>0$ and $r>p$. The same comparison covers all gaps from two onward by concavity in $k-j$.
+
+\subsection{Deleting a sure one}
+For $d\le1000$ reduce $k$ at fixed $d$ by monotonicity in H. If $d\ge1001$ and $k/d>.06$, reducing $k$ still increases $s$ weakly, so $\delta_s$ cannot increase. If $i=k-1$ enters the frozen range then $i>.059d$ and
+\form{}{t_i(d)\le\frac{(d-i)(d-2i+3)}{d(d-1)}
+<\frac{0.941\cdot0.885}{0.999}<0.84 ,}
+so freezing cannot raise the correction. The same estimate gives $t_{k-1}(d-1),t_k(d)<.84$ for valid indices.
+
+Otherwise $d\ge1001$, $k/d\le.06$. Reduce both $d,k$ by one. Both parameters are $s=\max(1000,d-k)$. If $d-k<1000$ use monotonicity in H. For $d-k\ge1000$ and $k=2$ the parent correction stays nonnegative by the endpoint estimate in C. For $k\ge3$ set $a=d-k$, $Z=a(a+1)$, $\tau=t_k(d)$ and $\tau'=t_{k-1}(d-1)$. Subtraction gives
+\form{}{0<(d-1)(\tau'-\tau)=\frac{2(d-1)}d\tau'
++\frac{\sqrt{Z(k-2)}}d(\sqrt{k-1}-\sqrt{k-3})<4 .}
+The last term is below two by rationalization. If $p\ge\tau'$ the corrections coincide. Otherwise monotonicity in dimension and expansion at the smaller root give
+\form{}{\begin{aligned}G_{d,k}-G_{d-1,k-1}
+&\ge2\sqrt{(k-1)(k-2)/Z}\,(\tau-p)_+\\
+&\ge\frac{3k}{5d}(\tau-p)_+\ge\frac{k}{d^2}\Phi(d(\tau-p)_+).\end{aligned}}
+
+Let $e=\tau'-\max(p,\tau)$. Since $0<(d-1)e<4$, the child penalty is at least $9(k-1)e/[20(d-1)]$. The increase $\delta_s(\tau')-\delta_s(\max(p,\tau))$ is at most $a_s e/600$. If positive, $a_s/10<1-\tau<4k/d$ and $9(k-1)/[20(d-1)]\ge.3k/d>a_s/600$. This proves the required comparison.
+
+\section{One layer beyond a single piece}
+Suppose $k=j+1$, $j\ge2$ and $t_{j+1}(d)\le p\le t_j(d)$ on a single piece. Set $d'=d-1$, $a=d-k$, $s_0=\max(1000,a)$ and
+\form{}{q=t_j(d'),\qquad C'=j(d-j)/d',\qquad T=j(d-2)/a.}
+
+Use $\delta=\delta_{s_0}$ for both corrections. For $k/d\le.06$ the ratio does not increase and $d-k$ stays fixed. For $d\le1000$ both parameters equal $1000$. Otherwise $p,q<.84$ by D and both corrections vanish. Thus $C=g_j(d,p)+\delta(p)$ and $u=u_j-\epsilon$, where $\epsilon$ is zero on flat intervals and $a_{s_0}/1200$ on the ramp, allowing intermediate values at corners.
+
+For $0\le q_i\le q$ the child is on its last piece, so $V_i\le C'+Tq_i^2-2q_i r_i+\delta(q)$. When $a\ge1000$ and $j/d'\le.06$ we may also subtract $(j/d'^2)\Phi(d'(q-q_i))$. Since $\Phi(w)\ge3w(16-w)/80$, these bounds give the quadratic comparison of C with $\delta'\ge\delta(q)$ and
+\form{}{(H,b_*)=(T,0)\quad\text{or, with the penalty,}\quad
+(H,b_*)=(T+3j/80,3j/(10d')).}
+
+Use (C7) with $\theta=0$ or, only if $Tq>1$, $\theta=1/T$. Attachment \cert{02} gives $\mathcal E\le0$ or $P>0$, and in the latter case either $U\le0$ or (B7) for a permitted choice. This excludes the adjacent layer.
+
+\section{Terminal pieces away from switches}
+\subsection{Ordinary correction}
+Let $j=k\ge2$, $0<p<t_k(d)$, $a=d-k$, $i=k-1$ and $T_0=k(d-1)/a$. Here $r=T_0p+\epsilon$ by (C3). For $d\ge1001$, $k/d>.06$, Appendix D gives $p<.84$, so the correction and $\epsilon$ vanish, contrary to (B3). All other ordinary cases have $a<1000$. Write $p_0=.84$, $p_1=.9$, $\tau=1/1200$, $\delta=\delta_{1000}$. Then $\mathcal E>0$ implies
+\form{}{\left(\frac i{a+i}\right)^2
+<\frac{i(i+1)}{(a+i)(a+i+1)}<p\epsilon-\delta(p)
+\le p_0\tau=7/10000<1/37^2 .}
+Thus $36i<a<1000$, $1\le i\le27$. It suffices to take $(p,\epsilon)=(p_0,t\tau)$ or $(p_0+.06t,\tau)$ for $0\le t\le1$, excluding $t=0$ in the first segment. At $p_1$ the derivative of the violation jumps upward, so this is only a closure endpoint. Attachment \cert{03} first gives $P>0$. Use (C9).
+
+For $i\le3$, (BH) with $N_l=a+l$ gives
+\form{}{C'=\frac{ia}{d-2},\qquad T=\frac{i(d-2)}a+\frac{i(i^2-1)}{3a(a-1)},\qquad E_\ell=0 .}
+For $4\le i\le27$ take $C'=i(a+1)/(d-1)$, $T=i(d-2)/a$, $q_\ell=r_\ell/T$. Put $\alpha=i/(d-1)$. Since $b=\alpha+(1-\alpha)\epsilon/r$ and $\sigma\le k(b-\alpha)\le\epsilon/p$ by (B2),
+\form{}{c_\ell<b+\sqrt\sigma<1/37+\tau/(5p_0)+\sqrt{\tau/p_0}<3/50,\qquad z\ge(T_0-1)p_0>2 .}
+By \cert{03} and the arithmetic-geometric mean inequality,
+\form{}{q_\ell\le\frac{(T_0-1)p_1+\tau+3/50}T
+<\frac{a(a+1)-(a+1/2)(i-3/2)}{(d-1)(d-2)}
+\le t_i(d-1).}
+The child is on its last piece with parameter $1000$. Thus $V_\ell\le C'-r_\ell^2/T+E_\ell$, $E_\ell=\delta(q_\ell)$. Put $\lambda=z-p_0T\ge\lambda_0=2p_0i/a$. Since $z-c_\ell>1$, the square-root tangent gives $r_\ell\le z-c_\ell+c_\ell h_\ell+c_\ell^2h_\ell$. Using $(\lambda-c_\ell)_+\le\lambda-c_\ell+c_\ell^2/(4\lambda_0)$ and (B4),
+\form{}{600T\sum_\ell(f_\ell/c_\ell) E_\ell\le\lambda J_f-r+U+M/(4\lambda_0).}
+So only for $i\ge4$ add $(\lambda,U-r+M/(4\lambda_0))/(600T)$ to (C9). On both segments and index ranges, \cert{03} gives (B7).
+
+\subsection{Frozen correction}
+Let $y=k/d\le.06$, $s=d-k\ge1000$, $\tau=t_k(d)$, $w=d(\tau-p)>0$, $v=1/k$, $t=\Phi'(w)/2$. Then
+\form{}{C=g_k(d,p)+y^2 B,\quad B=\delta_s(\tau)/y^2-v\Phi(w),\qquad r=T_kp+yt .}
+The exchange condition becomes $pt-yB-y(1-v)/(1-yv)>0$. For $w\ge8$ we have $t=0$ and the endpoint comparison of C excludes this. Hence $0<w<8$ and $p\ge1-3k/d-8/d>.75$. Attachment \cert{04} gives $P>0$ and, for $k=2,3$, $U<0$ by direct bounds in the accompanying note. For $k\ge4$ set $\ell=k-1$ and
+\form{}{q=t_\ell(d-1),\quad C'=\frac{\ell(s+1)}{d-1},\quad T=\frac{\ell(d-2)}s,\quad
+H=T+\frac{3\ell}{80},\quad b_*=\frac{3\ell}{10(d-1)} .}
+As in E, use the frozen quadratic bound with $\delta'\ge\delta_s(q)$. Since $q\ge1-3\ell/(d-1)>8/(d-1)$, $Hq>\Lambda=Tq+b_*$. Also $z=r-p>1$. When $U>0$, \cert{04} gives $\Lambda-z>0$, so (C8) applies with $l=0$. The same certificate proves (B7) with the indicated upper bound on $\delta_s(q)$.
+
+\section{Terminal switches}
+Suppose $j=k\ge3$, $p=t_j(d)$. Put
+\form{}{\begin{gathered}
+s=d-j,\quad p'=t_{j-1}(d-1)>p,\quad T_0=j(d-1)/s,\\
+T=(j-1)(d-2)/s,\qquad C'=(j-1)(s+1)/(d-1),\\
+C=g_j(d,p)+\delta,\qquad x=u_j-u,\qquad r=T_0p+x,\qquad z=r-p .
+\end{gathered}}
+Here $p'>p$ by the radical identity of D and $\delta$ is the ordinary correction at the knot, including where freezing starts. Exchange and the right derivative imply
+\form{\tag{G1}}{px>\frac{j(j-1)}{d(d-1)}+\delta,\qquad
+x\le u_j-u_{j-1}+\epsilon_+=\sqrt{\frac{(j-1)(j-2)}{s(s+1)}}+\epsilon_+.}
+
+In particular $x>0$ and $s>2(j-1)$ by H.
+
+\step{Large $s$} For $s\ge1000$, let $y=(j-1)/s$ and use $q=p'-\chi/(d-1)$ for all labels. If $j/d\le.06$ take $\chi=(33-30y)/20$. Here $\delta=\delta_s(p)$, $\epsilon_+\le D/120$ and the child has the same correction parameter. Using $\delta_s(p')-\delta_s(p)\le D(p'-p)/60$ in the frozen bound gives
+\form{\tag{G2}}{B_{d-1,j-1}(q)\le g_{j-1}(d-1,q)+\delta+D(p'-p)/60-\frac{j-1}{(d-1)^2}\Phi(\chi) .}
+If $j/d>.06$ take $\chi=(11-12y)/8$. By D, $p<p'<.84$ so $\delta=\epsilon_+=0$ and $B_{d-1,j-1}(q)\le g_{j-1}(d-1,q)$ even if the child freezes. In both ranges \cert{05} gives $0<\chi<8$, $p<q<p'$, $P>0$ and (B7) for (C6).
+
+\step{Small $s$} For $s<1000$ use $p_0,p_1,\tau$ of F and $\delta_0=\delta_{1000}$. As in E, $\delta=\delta_0(p)$, $\epsilon_+\le\tau\mathbf1_{[p_0,p_1]}(p)$ and the child correction is $\delta_0$ on $[0,p']$. Attachment \cert{06} first gives $r>1$ and $P>0$, hence $z>\gamma>c_i$. Use (C8) with $q=p'$, $H=T$, $b_*=0$, $\delta'=\delta$, $E_i=\delta_0(q_i)-\delta$, so $q_i=\min(p',r_i/T)$. For $l\ge(z-Tp')_+$, use $u\le u_j$ to obtain, before adding the errors,
+\form{}{A=C'+\delta-L_0+(l^2-z^2)/T,\qquad
+R=M-2j+(2zr-M+l u_j+U/2)/T .}
+A constant bound adds $\min\{p'-p,(p_1-p)_+,(p'-p_0)_+\}/600$ to $A$ by the ramp slope.
+
+For $p\in[p_0,p_1]$, $(j-1)/s\le.07$ and $(T_0-1)p-1/2\ge Tp_0$ we may alternatively use an affine bound. Then $x\le.07+\tau$. Put $\alpha=(j-1)/(d-1)$. Since $b=\alpha+(1-\alpha)x/r$ and $\sigma\le j(b-\alpha)\le x/p$,
+\form{}{c_i<b+\sqrt\sigma\le0.07+(0.07+\tau)/(3p_0)+\sqrt{(0.07+\tau)/p_0}<1/2 .}
+Hence $z\ge Tp_0+1/2>1$, $q_i\ge p_0$. The tangent at $z^2$ gives $r_i\le z-c_i+c_i h_i+c_i^2/2$. Since $600E_i\le q_i-p\le r_i/T-p$, add $(z-Tp,M/2-r)/(600T)$ instead to $(A,R)$. Attachment \cert{06} gives a valid $l$ and one of the two bounds ensuring (B7).
+
+\section{Knot comparisons and completion of the induction}
+Put $a=d-j$. The increment $g_j-g_{j-1}=1-2(j-1)/d-2p+d(d-1)p^2/[a(a+1)]$ at $a/d$ equals $(2-j)/[d(a+1)]\le0$. Its smaller root is
+\form{}{t_j=\frac ad\frac{a+1}{d-1}\left(1-\sqrt{\frac{(j-1)(j-2)}{a(a+1)}}\right)\le a/d .}
+All three factors are positive and nonincreasing in $j$, nondecreasing in $d$, the first strictly. Increasing the radical in the original formula to $(a+1)(j-1)$ gives $t_j\ge1-3j/d$. Add each increment only on $p\le t_j$ to $g_1$ to obtain $G$, nondecreasing in layer size.
+
+If piece $j\ge2$ is active in dimension $d-1$ then $p\le(d-1-j)/(d-1)$. In dimension $d$ all knots through $j$ are at least $p$ and later retained increments are nonnegative, so $G_{d,k}\ge g_j(d,p)$. Moreover
+\form{}{g_j(d,p)-g_j(d-1,p)=j(j-1)\left[\frac1{d(d-1)}-\frac{p^2}{(d-j)(d-j-1)}\right]>0 .}
+On piece one use $G\ge g_1$. This proves dimension monotonicity.
+
+In G if $s\le2(j-1)$ then $p\le s/d<2/3$ and $\delta=\epsilon_+=0$. Substituting the upper bound on $x$ and knot formula into (G1) gives $\sqrt{s(s+1)(j-1)(j-2)}-(j-1)(j-2)>j(j-1)$, or $s(s+1)(j-2)>4(j-1)^3$, impossible.
+
+By C a minimal failure requires $8\le d\le25000$ and $2\le k<\lfloor d/2\rfloor$. On a single piece $j$, the cases $k-j=0,1,\ge2$ are excluded by F, E and D, respectively. At a true switch $t_J$ use G for $k=J$, and D with $j=J-1$ for $k\ge J+1$. One-sided derivatives cover correction corners. Every child bound uses only lower dimension or the independent estimate (BH). This proves (C2).
+
+\section{The budget comparison}
+We complete Theorem 3. Let $d\le d_0$, $1\le k<n$, $k\le d$, and put
+$\mathcal B_n(p)=p^2+n(W-p)^2/W$. With $A_j=T_j-1$, $T_1=1$, one has
+\[
+ \frac{n(w_j-p)^2}{w_j}-(g_j-p^2)
+ = (n/w_j-A_j)\left(p-\frac{n-j}{n/w_j-A_j}\right)^2.
+\]
+This is direct for $j=1$. Otherwise use $F_j(w_j)=0$ and
+$n/w_j-A_j\ge d(d-2j+1)/[(d-j)(d-j+1)]>0$ by A.
+If $p\le w_j$, increasing $w_j$ to $W$ increases the left side.
+If $p>w_j$, then $g_j(w_j)\le w_j^2$, and $g_j-p^2$ decreases up to
+$1-j/d$, which bounds the active range by H (up to 1 for branch one).
+Hence $G_{d,i}\le\mathcal B_n$ for every $1\le i\le\min(n,d)$.
+
+\step{Paying for the correction}
+Only $d\ge4,\ k\ge2$ need attention. Use $s$ of C and write
+$a=\sqrt{1000/s},\ D=1-p$. If $D\le.16a$, first increase $d$ to
+$1000$ in $G$ when smaller, by H. Now $1000/a^2\le d\le1000/(.94a^2)$.
+On branch $j\ge2$ set $x=(j-1)/d$, $L=1-1/d$, $D'=D-1/d$. Then
+\[
+ g_j=D^2+d\,x(D'-x)^2/(L-x),\qquad 0\le x\le D'\le.16 .
+\]
+The derivative numerator of the fraction is
+$(D'-x)(LD'-3Lx+2x^2)$, placing a maximizer at $x\le.056$.
+Use $x(D'-x)^2\le4(D')^3/27$, $L-x\ge.943$ there and monotonicity of
+$a(.16-.00094a)^3$ on $[0,1]$. Including branch one,
+\[
+ B_{d,k}\le G_{d,k}+.1/s
+ \le .16^2+\frac{4000(.16-.00094)^3}{27\cdot.94\cdot.943}+.0001<.699<p^2 .
+\]
+
+If $D>.16a$, only the frozen correction remains. Set $z=k/d$,
+$\tau=t_k(d)$, $X=d(\tau-p)$ and $\eta=t_{k+1}(d)$.
+Here $k+1\le\min(n,\lfloor d/2\rfloor)$ and, with $m=d-k$,
+\[
+ G_{d,k+1}-G_{d,k}=2\sqrt{\frac{k(k-1)}{m(m-1)}}(\eta-p)_+
+             +\frac{d(d-1)}{m(m-1)}(\eta-p)_+^2 .
+\]
+For $z<a/180$, H gives $1-\eta<4(k+1)/d\le6z<a/30$, so the square
+alone exceeds $.01a^2\ge\delta_s(\tau)$. Otherwise
+$\delta_s(\tau)\le a(\tau-p)/600\le.3z(\tau-p)$.
+For $X\le8$ this is covered by $k\Phi(X)/d^2$.
+For $X>8$ subtraction of the knot formulas gives
+\[
+ d(\tau-\eta)\le\frac m{d-1}
+ [2+\sqrt{k-1}(\sqrt k-\sqrt{k-2})]\le4 .
+\]
+Thus $\eta-p>(\tau-p)/2$ and the linear term exceeds
+$z(\tau-p)/\sqrt2$. In every case $G_{d,k}$ or $G_{d,k+1}$ suffices.
+Since $\mathcal B_n=nW-2np+p^2/\beta$, taking $p=\beta(n-u)\in[0,W]$
+in Theorem 3 now yields
+\form{\tag{D}}{V_Y(f)+\beta(n-k+\|Yf\|)^2\le nW .}
+
+\section{From a fixed layer to one extra site}
+We deduce (B) from (D). Write $\mu=m+f$, $m$ nonnegative integral,
+$0\le f_i\le1$, $k=\sum f_i$, $h=\sum m_i=n-k$ and restrict to $K=m+X$
+with $X$ binary of size $k$, $\EE X=f$. The least left side of (B) becomes
+$H=V_Y(f)+\beta\|Y(m+f)\|^2$.
+Suppose its maximum exceeds $nW$. Minimize the number of fractional
+sites among maximizers, using compactness as in B. Absorb sure ones into
+$m$. By convexity in $m$ place all $h$ copies at one anchor. The fractional
+columns are affinely independent, since otherwise we could move to the
+boundary preserving $Yf$ without decreasing $H$. Drop unused sites.
+
+For $k=0$, $H\le\beta n^2<nW$. With a separate anchor there are at
+most $d$ fractional columns, so (D) and the triangle inequality suffice.
+For $k=1$, $H\le1-r^2+\beta(n-1+r)^2\le1+(W/n)(n-1)^2\le nW$.
+For $h=0$ the exchange bound in B at fixed $a=\beta$, with $q\le d+1$
+fractional sites, gives $H\le n(q-n)/(q-1)\le n(d+1-n)/d\le nW$.
+Thus $2\le k<n$ and the anchor, labeled zero, is fractional.
+
+\step{Two roots}
+Write $f$ now for $f_0$, $j=k-1$, $u=1-f$, $P=j+u$,
+$b=n\beta=W\gamma\in[1/2,1)$, $g=1-b$. The $m$ remaining sites
+(now using $m$ for their number) have total $P$, with $k\le m\le d$.
+The translated-layer argument in B gives one optimal law with
+\[
+\begin{aligned}
+ \diag\eta-\EE KK^\top+\gamma\mu\mu^\top&=zz^\top,\qquad Yz=0,\quad s=\sum z_i\ge0,\\
+ \eta_i=b\mu_i+sz_i,\qquad s^2&=H-\beta n^2>W^2\gamma .
+\end{aligned}
+\]
+On its support $R=YK-\gamma Y\mu$ has minimum norm over this layer,
+and $\EE[K_iR]=\eta_i y_i$. Tail sites obey
+$z_i(s-z_i)=g f_i-\gamma f_i^2$ and
+$|z_i-z_l|\le\sqrt\gamma\,|f_i-f_l|$ by exchange. As $\gamma s^2>b^2\ge g^2$,
+the radical in $s/2\pm\sqrt{s^2/4-g f_i+\gamma f_i^2}$ exceeds
+$\sqrt\gamma|f_i-g/(2\gamma)|$. Opposite signs violate exchange.
+Two plus signs give $\EE X_iX_l=\gamma f_if_l-z_i z_l<0$.
+Thus all use the strictly concave smaller root.
+At the anchor $\mu_0=n-P$ and $\operatorname{Var}X_0=f(1-f)$ give
+\[
+ z_0(z_0-s)=K_b,\qquad K_b=bP(n-P)/n-f(1-f)>0,
+\]
+since $1<P<n-1$ and $(n-1)/(2n)>1/4$.
+
+\step{Negative root}
+If $z_0<0$ let $Z=s-z_0>s$. Jensen bounds $Z/m$ by the smaller
+root at $P/m$. Since $z(s-z)$ increases up to $s/2$,
+$sZ=Z^2-K_b\le gP-(\gamma P^2-Z^2)/m$.
+Use $J=P^2-P+f(1-f)=j(2P-j-1)>0$ and $m\le d$ to get
+\[
+ Z^2\le R_b^2:=(1-b/n)P^2-dJ/(d-1),\qquad sZ\le gP-J/(d-1).
+\]
+If $d\le2j+1$, then $sZ\le X=(1-u)/2$. Since $sZ>s^2>1/4$ we
+have $u<1/2$, hence $1+u\le P\le n-1-u$. This gives
+$K_b\ge K_*=(1+u)(n-1-u)/(2n)-u(1-u)$.
+But
+\[
+ \frac n{4n-2}(X+K_*)-X^2=\frac{u(n-2)}{2(2n-1)}\ge0,
+ \qquad s^2=\frac{(sZ)^2}{sZ+K_b}\le\frac{X^2}{X+K_*},
+\]
+contrary to $s^2>b^2/\gamma\ge n/(4n-2)$.
+
+Otherwise branch $j+1$ is admissible. Take $w$ from (A1),
+$c=w/(1+w/n)$, $\gamma_c=1-c/n$, $L=d-2j-1>0$.
+Then $1/2\le c\le b$ since $1-j/d\ge n/(2n-1)$.
+Substitute $c$ for $b$ in $K_b,R_b^2$. Thus $0<K_c\le K_b$ and
+$R_c\ge Z$. Expanding gives the same quadratic as in (A1),
+\[
+ w^2\gamma_c R_c^2-(R_c^2-K_c)^2
+ =\frac{d\gamma_c w^2}{L}
+ Q_j\left(w,\frac{LP+j(j+1)}{(d-1)w}\right)\ge0 .
+\]
+Hence $s=Z-K_b/Z\le R_c-K_c/R_c\le w\sqrt{\gamma_c}\le W\sqrt\gamma$,
+again impossible.
+
+\step{Positive root}
+Let $z_0>s$, $\lambda=(n-P)/n$, $A=f-b\lambda$ and
+$L_i=1-y_0^\top y_i\in(0,2]$ for $i\ne0$.
+Since $\sum_{i\ne0}z_iL_i=s$, some tail coordinate is positive.
+Thus $\pi_i=\EE X_0X_i=A f_i-z_0z_i\ge0$ forces $A>0$.
+Exchange $X_0,X_i$ on the layer. Taking expectations in
+$(X_0-X_i)\langle R,y_0-y_i\rangle\le L_i(X_0-X_i)^2$
+and using $\EE X_0R=\eta_0y_0-h\beta Y\mu$ gives
+\[
+ [sz_0-g(f+f_i)+sz_i+2\pi_i]L_i
+ \le h\beta\langle Y\mu-ny_0,y_0-y_i\rangle .
+\]
+Summing with weights $f_i$ makes the right side
+$-h\beta\|Y\mu-ny_0\|^2\le0$. Put $a=sA/z_0$. From $\pi_i\ge0$
+and the smaller-root tangent at $g/\gamma$ we get
+$z_i\le A f_i/z_0$ and $sz_i\le g^2/\gamma-g f_i$.
+Thus $2\pi_i-g f_i+sz_i$ dominates both
+$(a-g)f_i$ and $(2A-g)f_i-(2z_0/s-1)(g^2/\gamma-g f_i)$.
+The second increases. For $a<g$ intersect at $f_i=g^2/[\gamma(g+a)]$,
+otherwise use the first. Positivity of all brackets follows if
+\form{\tag{J1}}{s z_0-g f-\frac{g^2}{\gamma}\frac{(g-a)_+}{g+a}>0 .}
+
+Write $R_0=\sqrt{K_b+s^2/4}$, so $z_0=s/2+R_0$.
+Positive tail coordinates sum to at least $s/2$, and negative ones have
+absolute sum at least $R_0$. The tangent at zero gives $sz_i\le g f_i$.
+For $z_i<0$, $f_i>g/\gamma$ and $|z_i|\le\sqrt\gamma f_i-g/\sqrt\gamma$
+by inserting this bound into $v(s+v)\ge\gamma f_i^2-g f_i$.
+With $M$ negative coordinates, necessarily
+\form{\tag{J2}}{P\ge s^2/(2g)+R_0/\sqrt\gamma+M g/\gamma,\qquad
+ M\ge1,\quad M\ge2\ \text{if }R_0\sqrt\gamma>\gamma-g .}
+Since $s z_0$, $s/z_0$ and $R_0$ increase with $s$, reduce $s$ to
+$b/\sqrt\gamma$. For the parameters above, (J2) implies (J1)
+by attachment \cert{07}. This contradicts the summed exchange inequality.
+Both roots are excluded. Thus (D) implies (B), completing the upper
+bound through $d_0$.
+
+\section{The harmonic bound and the equal list}
+For Theorem 4 let $d\ge d_0$, $e=d^{-1/3}$, $x=W$, $\delta=1-x$. By A, $d\delta\le n-1$.
+\step{Small budgets}
+For $2\le n<.84/e^2$ we have $n/d<.04$. Put\par
+\form{}{r_i=1-2(i-1)/d,\qquad F_m=\sum_{i=1}^m r_i,\qquad
+\alpha_m^{-1}=\sum_{i=1}^m 1/r_i .}
+For at most $d+1$ unit columns and total $1\le m\le n$ with mean vector $\mu$ let the least variance among counts restricted to $\lfloor\mu_i\rfloor,\lceil\mu_i\rceil$ with fixed sum and prescribed means be $V$. Then\par
+\form{}{V+\alpha_m\|Y\mu\|^2\le F_m .}
+For binary marginals this is (BH) with $N_i=d+1$, since $F_i=i(d+1-i)/d$ has increments $r_i>0$. To extend to adjacent counts, induct on $m$, with equality at $m=1$. Whenever $\mu_j\ge1$ first remove one copy, then restore it using $\alpha_m(1+v)^2\le r_m+\alpha_{m-1}v^2$ for $v=\|Y\mu-y_j\|$.
+Put $w=F_n/n$. Since $\sum(r_i-w)=0$,\par
+\form{}{\alpha_n^{-1}-n/w=\sum_{i=1}^n\frac{(r_i-w)^2}{r_i w^2}
+\le \frac{n(n^2-1)}{3d^2(1-2(n-1)/d)w^2}
+<\frac{.84^3}{3\cdot.92\cdot.96^2}<1 .}
+Thus $\alpha_n>w/(n+w)$. Apply (B) of Appendix A with $W=w$ to obtain $w/n\le x/n$.\par
+\subsection{Equal tails}
+Assume $n\ge .84/e^2$. Branch 25 gives $x>.8$ since\par
+\form{}{F_{25}(.8)/d=.36-225/d+15000/d^2+20(1-49/d)/n>0,\qquad F_{25}'(.8)<0 .}
+Put\par
+\form{}{a=1-x/n,\quad t_0=\delta/a,\quad b(t)=\frac{at-\delta}{1-2t},\quad f(t)=t b(t).}
+Then $a>.9986$, $t_0<.201$ and $(d+1)t_0\le n$, the last equivalent to $d\delta\le n-1$. For $0<t<t_0$ write $T=dt<n,\ B=T b(t)<0,\ \mu=T+B>0,\ \rho(v)=\{v\}(1-\{v\})$.\par
+If $B\le-1$ set $j=\lfloor\mu\rfloor$, so $j+1\le T<\min(n,.201d)$. Expansion gives\par
+\form{}{(1-2T/d)[xT(1-T/n)-B^2-\rho(\mu)]=Q_j(x,T).}
+For $j=0$ this is nonnegative by the formula in (A1). Otherwise apply (A1) and increase $w$ to $x$, since $\partial_x Q_j=T[2(T-j)-T/n-2T/d+(2j+1)T/(dn)]>0$.
+In particular $P(t)=T b(t)^2/(1-T/n)\le x$. When $-1<B<0$ use $d\delta\le an$ to get\par
+\form{}{P(t)<-b(t)/(1-T/n)\le\delta/(1-2t)<.34<x .}
+Extend $b(t)$ by positive infinity for $t\ge1/2$. Set $r_0=t_0 b'(t_0)=\delta/(1-2t_0)$. By convexity of $f$ and its tangent at $t_0$ each positive target satisfies $t\min(r_0,b(t))\ge r_0(t-t_0)$. Summing at most $d+1$ such terms gives a nonnegative result. At clip zero the sum is nonpositive. Choose the least nonnegative clip $r$ making it zero. Some site has $b(t)\ge r$ since otherwise decreasing $r$ slightly changes nothing, or $r=0$ and all terms are negative. Balance implies\par
+\form{}{V_b=\sum \lambda_i\min(r,b(\lambda_i))^2=\sum_{b(\lambda_i)<r}\lambda_i(r-b(\lambda_i))^2-nr^2.}
+\subsection{Nonuniform tails}
+Define $\beta(t)=\min(r,b(t))$. List the low targets $t_i<k=(\delta+r)/(a+2r)$, padding with zeros to $d$ entries. The others are high. Set $T=\sum_i t_i$, $s=T/d$, $B=\sum_i f(t_i)=-(n-T)r$ and $B_0=df(s)$.
+Let $p_i=t_i+f(t_i)$ and $M=x(\operatorname{diag}t-tt^\top/n)-f f^\top$ where $f$ has coordinates $f(t_i)$. We seek binary counts with means $p$ and covariance $M$. Since $\delta+b(t)=t(a+2b(t))$, we have $M_{ii}=p_i(1-p_i)$. The total mean, variance and equal-list variance are\par
+\form{}{\mu=T+B,\qquad V=xT(1-T/n)-B^2,\qquad V_0(T)=xT(1-T/n)-B_0^2.}
+For $a>2\delta,\ 0\le t_i<1/2$ we have\par
+\form{\tag{1}}{U=B-B_0=b'(s)\sum_i\frac{(t_i-s)^2}{1-2t_i},\qquad
+V=V_0(T)+(2|B_0|-U)U\quad(B_0\le0).}
+Subtract the tangent to $f$ at $s$ termwise. Write $\rho(v)=\{v\}(1-\{v\})$. For $B_0\le-1$ and $0<T<n$ the quadratic comparison gives $V_0(T)\ge\rho(T+B_0)$. If $B\le-1$, use $B_0\le B$ and monotonicity of $(v-T)^2+\rho(v)$ for $v\le T-1$ to get $V\ge\rho(\mu)$.\par
+With $w=M\mathbf1$ we have on positive targets\par
+\form{\tag{5}}{w_i/t_i=V/T+B(B/T-b(t_i)).}
+Put $D=\sum_i(t_i/s-1)^2$, $h=|B_0|s b'(s)$, including padded zeros in $D$. No normalization is needed for zero total $T$.\par
+
+\section{Realizing moments with bounded support}
+The moment vectors of laws on a compact set form the convex hull of the pointwise moment vectors. An affine separator for moments through order two pulls back to a quadratic. Thus testing all nonnegative quadratics suffices, and a finite law always suffices when feasible.
+\subsection{One-sided rounding}
+Let $k$ be integral and take complementary capacity $L$ integral. For $p_i\in[0,1]$ with $\sum p_i\ge k+1$ we claim pairwise independent binary variables can have sum always at least $k$. By complementation it suffices for $\sum p_i\le L-1$ to have sum at most $L$. Otherwise separation gives a multiaffine quadratic $H$ nonnegative on all Boolean points of size at most $L$ with $H(p)<0$. Minimize on $[0,1]^m$ intersected with $\sum x_i\le L-1$, minimizing the number of fractional coordinates. Fix integral coordinates and reduce capacity accordingly. More than $L$ sites remain, or independent rounding suffices. Affinity in each coordinate forces $\sum x_i=L-1$. The Hessian $F$ has zero diagonal and $F$ is positive semidefinite on the zero-sum space. With projector $J$ onto this space choose Gram matrix $JFJ/2$ for vectors $v_i$. Then $-F_{ij}=\|v_i-v_j\|^2$.
+Choose $\gamma\in(0,1)$ so $\sum\min(1,x_i/\gamma)=L$. Put $A=\{i:x_i\ge\gamma\}$ with complement $B$ and $t=L-|A|$. With probability $\gamma$ take all $A$ and from $B$, with marginals $g_i=x_i/\gamma$, a set of size $t$. Since all coordinates are in $(0,1)$ and their number exceeds $L$, we have $B\ne\varnothing,\ 1\le t<|B|$. With the remaining probability sample independently only in $A$ with marginals $(x_i-\gamma)/(1-\gamma)$. On $B$ use a projection of rank $t$ with diagonal $g$. To obtain it, push pairs of fractional diagonal entries to an integral endpoint preserving the sum, then reverse by plane rotations, since an integral diagonal in a projection has zero off-diagonal row. Write the projection $UU^\top$ with $U^\top U=I_t$. Give each $t$-set $S$ probability $\det(U_S)^2$. Expanding $\det(U^\top\operatorname{diag}(z)U)$ by Cauchy--Binet and differentiating at ones gives marginals $g$ and pair probabilities $g_i g_j-(U_i U_j^\top)^2$. By $\|\sum a_i U_i^\top U_i\|_F^2\ge(\sum a_i g_i)^2/t$ the covariance is at most $\operatorname{diag}g-gg^\top/t$.
+Write $\mu_B=\sum_B x_i$ and $D_B=\sum_B x_i\|v_i-\bar v_B\|^2$, with $\bar v_B$ weighted by $x_i$. By this covariance bound and $\sum_{i<j\in S}\|v_i-v_j\|^2=t\sum_S\|v_i\|^2-\|\sum_S v_i\|^2$, the expected pair distance sum inside $B$ is at least $(t-1)D_B$, versus $\mu_B D_B$ under independence. Cross-edge probabilities rise from $x_i x_j$ to $x_j$ for $i\in A$, gaining at least $(\sum_A(1-x_i))D_B$. Within $A$ each probability rises by $\gamma(1-x_i)(1-x_j)/(1-\gamma)\ge0$. Since $\mu_B=t-1+\sum_A(1-x_i)$ the total expected squared distance sum cannot decrease. Marginals are unchanged, so $\mathbb E H\le H(x)<0$, a contradiction.
+\step{Pair weights}
+For counts of total $k\ge2$ prescribe $F_{ij}=\EE[U_i(U_j-1_{\{i=j\}})]$ with $F_{ii}\ge0$ and total $k(k-1)$. If $F_{ij}=c\Pr(i,j\in R)$ off diagonal with $c\ge0$, $|R|\ge k$, give each $k$-set $S$ mass $c\EE[1_{\{S\subseteq R\}}/\binom{|R|-2}{k-2}]$ and each constant selection $i$ mass $F_{ii}/[k(k-1)]$. Counting pairs yields $F$, hence normalization and means by summation.
+Let $k\in\mathbb Z_{\ge0}$. For real capacities $P_i\ge1$ with $N=\sum P_i\ge2k+2$ one can choose nonnegative integer counts summing to $k$ with proportions $q_i=P_i/N$ such that
+\form{\tag{U1}}{\mathbb EU=kq,\qquad
+\operatorname{Cov}U=\frac{k(N-k)}{N-1}(\operatorname{diag}q-qq^\top).}
+Handle $k=0,1$ directly. Otherwise split each $P_i$ into $\lfloor P_i\rfloor$ equal parts, again denoted by $P_i\in[1,2)$. Use the preceding result on these parts with probabilities $P_i/2$ to get $|R|\ge k$, then pair weights for $F_{ij}=k(k-1)P_i(P_j-1_{\{i=j\}})/[N(N-1)]$. Merge the parts.
+
+For group target $T$ and sites $t_i\ge l>0$ take $P_i=t_i/l$. Require $T/l\ge2K+2$ in every state, e.g., $K\le\lceil cT\rceil$ and $1/l>2c+4/T$. Given counts split independently across groups. Residuals have zero conditional mean. Since $\diag t-tt^\top/T=T(\diag q-qq^\top)$, group equality in (M) implies site inequality provided
+\form{\tag{U2}}{\mathbb EK-\mathbb E[K(K-1)]/(T/l-1)\le xT.}
+For mean $T(1+u)$ and second moment about $T$ equal to $xT(1-T/n)$ the factorial moment is $T^2(a+2u)-T(\delta+u)$. Thus (U2) is equivalent to $\delta+u\le l(a+2u)$, which for $l<1/2$ means $u\le b(l)$. This lifts (M) to individual sites.
+\subsection{Sign estimates}
+Write $\xi$ for independent uniform signs and $\Pi$ for a projection of rank at most two.
+For an independent standard Gaussian $g$ use $\cosh t\le\exp(t^2/2)$ to get $\mathbb E\exp(s\|\Pi\xi\|^2/2)=\mathbb E\exp(\sqrt s\,g^\top\Pi\xi)\le(1-s)^{-1}$ for $0<s<1$. Taking $s=1-1/a$ bounds the probability of length exceeding $\sqrt{2a}$ by $a\exp(1-a)$ for $a>1$.
+For a multiaffine polynomial of degree at most $h$ denoted by $P$ we have $\|P\|_4^2\le3^h\|P\|_2^2$. Induct on the number of variables. Write $P=A+\xi_m B$, expand the fourth power and apply Cauchy--Schwarz to obtain $\|P\|_4^2\le\|A\|_4^2+3\|B\|_4^2$, using degrees $h,h-1$ respectively. From $\|P\|_2^3\le\|P\|_1\|P\|_4^2$ we get for quadratics $\|P\|_2\le9\|P\|_1$.
+For a pure quadratic $H=\sum_{i<j}h_{ij}\xi_i\xi_j$ with $\sum h_{ij}^2=1$ we have $\mathbb E H=0,\ \mathbb EH^2=1$. Expand its fourth power, replace coefficients by absolute values and signs by independent standard Gaussians. Odd moments vanish and even moments only increase. Diagonalization yields $\sum_i c_i(g_i^2-1)$ since the trace vanishes, with $2\sum c_i^2=1$. The fourth moment is $12(\sum c_i^2)^2+48\sum c_i^4\le15$. Thus $\mathbb E H_+\ge1/(2\sqrt{15})$.
+Pairwise independent uniform signs can be chosen with projection length at most $3.25$. Put $c=3.25^2-6$ and $\Phi(v)=(\|v\|^2-c)_+^3$. Every line restriction $f$ has convex second derivative. After translating and rescaling consider $(t^2-a)_+^3$. Its fourth derivative on the positive part is $360t^2-72a$ with only upward jumps of the third derivative at joins. Hence $[f(\sqrt y)+f(-\sqrt y)]/2$ is convex on $y\ge0$. Indeed for $u=\sqrt y>0$ the derivative in $y$ is $[f'(u)-f'(-u)]/(4u)$, half the average of $f''$ on the symmetric interval, hence increasing. Jensen permits replacing the signs one by one with Gaussians to upper bound $\mathbb E\Phi(\Pi\xi)$. For $\Pi$ the rank-two Gaussian bound is $\EE(\chi_2^2-c)_+^3=48\exp(-c/2)$. Thus the bad probability is at most $48\exp(-c/2)/6^3$.
+For the pure quadratic $H$, H\"older bounds the absolute integral on the bad set by $15^{1/4}$ times the probability to power $3/4$, less than $1/(2\sqrt{15})$ by \cert{09}. A positive value exists on the good set. Separate the off-diagonal moments and mix with global sign reversal.
+
+\subsection{Prescribing correlations and sampling the exterior}
+Let $\nu_i=\|h_i\|^2\le\nu_*$ and $\sum\nu_i\le.55$. With probability $\eta$ take independent fair signs, otherwise the signs of a centered Gaussian with correlation matrix $A$. Give $A$ diagonal one and other entries $-\sin(c h_i^\top h_j)$ with $c=\pi/[2(1-\eta)]$. Both applications have $c\le1.709,\ \nu_*\le.006$. Since
+\form{}{v^\top A v\ge\|v\|^2-c(\sum |v_i|\sqrt{\nu_i})^2\ge(1-.55c)\|v\|^2}
+we have positive definite $A$. Uniform planar angles give sign correlation $2\arcsin(A_{ij})/\pi$, hence the mixture has correlation $-h_i^\top h_j$.
+Set $D_{ii}=1+(c+.003)\nu_i$. Removing the principal term $-c(h_i^\top h_j)$ leaves off-diagonal quadratic error at most
+\form{}{\frac{c^3}6(\sum |v_i|\nu_i^{3/2})^2
+\le \frac{c^3}6\nu_*\cdot.55\sum_i v_i^2\nu_i <.003\sum_i v_i^2\nu_i}
+with equality allowed for zero right side. Thus $A\preceq D$. If $(c+.003)\sum\nu_i\le\lambda<1$ then $I-D^{-1/2}AD^{-1/2}$ has trace at most $\lambda$, so $\det A/\det D\ge1-\lambda$. The Gaussian density ratio is at most $(1-\lambda)^{-1/2}$. Integrating over orthants bounds the sign density above, and mixing bounds it below by $\eta$.
+Use $(\eta,\nu_*)=(.06,.006)$ or $(.08,.0058)$, giving upper density bounds $4.08,4.16$ respectively (\cert{08}, \cert{09}).
+For $\eta=.06$ we have $c<1.672$. With $\lambda=.938$ the density bounds sum to at most $.12+.94/\sqrt{.062}<4.08$. For independent signs the bad event $\|\Pi\xi\|>6.1$ has probability at most $a\exp(1-a)$, $a=6.1^2/2$. For $P\ge0$ on the good set, Cauchy--Schwarz and $\|P\|_2\le9\|P\|_1$ give the mixture lower bound
+\form{}{[.06-4.08\cdot9\sqrt{a\exp(1-a)}]\,\mathbb E_{\text{ind}}|P| .}
+The bracket is positive. Separation realizes these moments on the good set. Projection onto constants controls the sign sum.
+
+\step{Weighted tails}
+For independent indicators $X_i$ of means $p_i\in(0,1)$ put $Z=\sum v_i(X_i-p_i)$, $|v_i|\le b$, $\sum p_i v_i^2\le A$, $0<r=b/\sqrt A\le1$. Given $a>0$ let $B=\exp(ar)$, $U=(B-1)/r$, $\Psi=(B-1-ar)/r^2$. For a multilinear quadratic $P$ with $M=\EE|P(X)|$,
+\form{\tag{A}}{\EE[|P(X)|1_{\{Z\ge t\}}]\le(8B^2+6U^2+27BU)\exp(\Psi-at/\sqrt A)M.}
+Tilt by $\lambda=a/\sqrt A$. The tilted indicators $Y_i$ remain independent with $q_i=p_i\exp(\lambda v_i)/(1-p_i+p_i\exp(\lambda v_i))$, and $\log\EE\exp(\lambda Z)\le\sum p_i(\exp(\lambda v_i)-1-\lambda v_i)\le\Psi$ by the exponential series. Write $W=Y-q$. For $0\le h\le1/B$, $p+hW$ gives valid probabilities since $p_i/q_i,(1-p_i)/(1-q_i)\ge1/B$. Independent resampling has the original law after averaging, so $\EE|P(p+hW)|\le M$. Extrapolating from $0,1/(2B),1/B$ to one costs $8B^2-8B+1$ in absolute coefficients.
+
+With $d=(q-p)/U$ we have $|d_i|\le p_i(1-p_i)|v_i|/\sqrt A$ since $|q_i-p_i|/[p_i(1-p_i)]\le\exp(\lambda|v_i|)-1$. Expand $P(p+z)=P(p)+L(z)+H(z,z)$ with $H$ symmetric and zero diagonal. Thus $P(Y)-P(p+W)=UL(d)+U^2H(d,d)+2UH(W,d)$.
+
+For $0\le s\le1$ put $z_i=p_i-s^2d_i^2/p_i+\mathrm i\epsilon_i s d_i$, $\epsilon_i=\pm1$. Then $|z_i|\le p_i$, $|1-z_i|^2\le(1-p_i)^2+2s^2d_i^2/p_i$. Multilinear interpolation at cube vertices gives $|P(z)|\le\exp(s^2)M$ since $\sum d_i^2/[p_i(1-p_i)^2]\le1$. This holds in absolute expectation after replacing arbitrary coordinates by $p_i$ or $p_i+W_i/B$, independent probabilities of means $p_i$.
+
+With positive signs $F(s)=\operatorname{Im}P(z)=sL(d)+cs^3$, so $|L(d)|=|8F(1/2)-F(1)|/3\le5M$. At $s=1$ partition coordinates by independent fair coins into $I,J$. Use one independent sign per block. The coefficient of their product is $-2H(d_I,d_J)$, averaging to $-H(d,d)/2$, so $|H(d,d)|\le6M$. With positive signs on $J$, replacing coordinates on $I$ by $p_i+W_i/B$ versus $p_i$ gives imaginary difference $2H(W_I,d_J)/B$, averaging to $2H(W,d)/(4B)$. Thus $\EE|2H(W,d)|\le8\exp(1)BM\le22BM$. These estimates give (A).
+
+\step{Exterior indicators}
+Let $p_i=t_i(1+u_i)\in(0,1/2)$, $g_i=(\sqrt{x/n},u_i)^\top$ and assume
+\form{}{T\ge440,\quad |u_i|\le.065,\quad \|g_i\|\le.071,\quad
+\sum t_i\|g_i\|^2\le.17,\quad \sum p_i\le.32T .}
+There exists a binary vector $I$ with means $p_i$, off-diagonal covariances $-t_i t_j g_i^\top g_j$, satisfying in every outcome
+\form{\tag{27}}{\left\|\sum g_i(I_i-p_i)\right\|\le2.80,\qquad \sum(I_i-p_i)\le3.5\sqrt T .}
+Independently with marginals $2p_i$ take candidates $B$. Write $h_i=g_i/(1+u_i),\ \nu_i=\|h_i\|^2$ so $\nu_i<.0058,\ \sum 2p_i\nu_i<.364$. Call $\sum B_i\nu_i\le.55$ the good event $G$. By (A) and \cert{09} every quadratic $Q(B)$ satisfies $\mathbb E[|Q|\,1_{G^c}]\le\epsilon\mathbb E|Q|$ with $\epsilon=.22$.
+Change the candidate law preserving moments of order at most two, with density zero on $G^c$ and on $G$ in $[(1-2\epsilon)/(1-\epsilon),1/(1-\epsilon)]$. On $G$ allow a perturbation of one of magnitude at most $\epsilon/(1-\epsilon)$. For every linear combination $Q$ the missing integral has magnitude at most $\epsilon\,\mathbb E[|Q|1_G]/(1-\epsilon)$, the support function of the perturbation box along $Q$. Apply separation, including the constant to normalize.
+Given good candidates mix independent signs with weight $.08$ and Gaussian signs with weight $.92$. Relative density lies in $[.08,4.16]$, with correlations $-h_i^\top h_j$. Leave the projection unrestricted and add independent signs elsewhere.
+Put $I_i=B_i(1+\xi_i)/2$. Pairwise independence of candidates gives $\mathbb E I_i=p_i$ and $\mathbb E I_iI_j=p_i p_j(1-h_i^\top h_j)$ as desired. Original candidates and independent signs yield the product law for $I$ with means $p_i$. For a quadratic $P(I)$ nonnegative on the allowed set of (27), denote failure by $H$ and product expectation by $\mathbb E_0$. The density comparisons give
+\form{}{(1-\epsilon)\mathbb E P\ge
+.08(1-2\epsilon)(1-\epsilon)\mathbb E_0|P|-4.24\mathbb E_0[|P|1_H].}
+Indeed for fixed signs $P(B_i(1+\xi_i)/2)$ remains quadratic in $B$ so removing $G^c$ costs at most fraction $\epsilon$ of its absolute integral.
+Eight equally spaced directions and the count tail in (A) bound the last integral by $.0032\EE_0|P|$ (\cert{09}). Separation proves (27).
+
+\subsection{A regression and rounding criterion}
+Let $T_j>0$ be grouped targets with nonempty center $C$, exterior $F$, reserve $H=n-\sum T_j\ge0$, $A_j=T_j u_j$, $\sum A_j=-Hr$ and $g_j=(\sqrt{x/n},u_j)^\top$. Seek integer counts and optional real auxiliaries with mean $(T+A,0)$ and covariance $D-LL^\top$, where
+\[
+ D=x\diag T\oplus I,\qquad L_j=T_jg_j^\top\ \text{(count)},\quad L_j=(0,\tau_j)\ \text{(auxiliary)}.
+\]
+Suppose finitely supported exterior counts $I_j$ already have their prescribed moments. Set $S=\sum_F T_jg_jg_j^\top$, $\|S\|<x$, $N=(xI-S)^{-1}$, $z=\sum_F g_j(I_j-T_j-A_j)$, allowing $S=0,z=0$ for empty $F$. Put $T_C=\sum_C T_j$, $t=\min_C T_j$, $\rho=.5/(xt)<1$, $\bar u_C=\sum_C A_j/T_C$. Take $0<x\le1$. If $H>0$ require $\alpha_C=(1/T_C+1/H)/(4x)<1$ and set $\varepsilon=1$. Otherwise take $\varepsilon=0$ and omit the last term in
+\form{\tag{R}}{\sum_j T_j u_j^2+Hr^2+x\|\tau\|^2+
+\frac{\operatorname{osc}(u_C)^2}{4(x-.5/t)}+
+\varepsilon\frac{(\bar u_C-r)^2}{4x(1-\alpha_C)}\le x.}
+Under (R) we can realize these moments and obtain $K_j$ by adjacent sum-preserving rounding of real $Y_j$ in the center. With $a_0=\|Nz\|$, $a_1=x\|N\|$ these and the auxiliaries $Z_j$ satisfy
+\form{\tag{S}}{\begin{aligned}
+|Y_j/T_j-1-u_j|&\le a_0\|g_j\|+
+3.25\sqrt{a_1\|g_j\|^2+\varepsilon/(4T_C^2)}
+\\&\quad+\frac{2-\rho/2-\sqrt{1-\rho}}{\sqrt t}+\varepsilon/T_C,\\
+|Z_j|&\le1+(a_0+3.25\sqrt{a_1})|\tau_j|.
+\end{aligned}}
+The central total deviates from its conditional mean by at most $3.25\sqrt{T_C}+\varepsilon$. When $H=0$ all counts sum to $n$.
+
+\step{Rounding cost}
+Sort real counts of integer total by increasing weights $u_i$. Move the first two fractional counts to random endpoints preserving their sum and conditional means within adjacent integers. At least one becomes integral. A prefix sum stays fixed while it contains two fractional counts and ends at an adjacent integer once only one remains. Its standard deviation is at most $1/2$. Summation by parts bounds the standard deviation along $u$ by $\operatorname{osc}(u)/2$. Products of distinct coordinates are supermartingales. Thus the rounding covariance belongs to the compact convex set
+\form{}{\mathcal R(u)=\{R\succeq0:R\mathbf1=0,\ R_{ii}\le1/4,\ R_{ij}\le0\ (i\ne j),\
+ u^\top Ru\le\operatorname{osc}(u)^2/4\}}
+with absolute row sums at most $.5$. Set $p_j=T_j/T_C$ on $C$. For $H>0$ first round the central total unbiasedly to adjacent integers, shifting along $p$ to get $Y$. For $H=0$ skip this step ($\theta=0$). Allow $R=R_0+\theta pp^\top$, with $R_0\in\mathcal R(u_C)$, $0\le\theta\le\varepsilon/4$, padded by zeros. For each symmetric test matrix maximize the inner product with $R$ before constructing real counts of conditional covariance reduced by $R$. The actual expected rounding covariance is admissible, so the resulting test value is at most the target. Given each exterior state all these laws have fixed mean and common compact support by (S). Separation therefore attains the target itself.
+
+\step{Feasibility}
+For $H>0$ write $D_0=x(\diag T-TT^\top/n)$. Then $xD_0^{-1}=\diag(1/T_j)+\one\one^\top/H$, so $xD_0^{-1}A=u-r\one$ and $xA^\top D_0^{-1}A=\sum T_j u_j^2+Hr^2$. In the $D_0^{-1}$ metric the range of $R_0$ is orthogonal to $p$. The two rounding terms normalized by $D_0^{-1/2}$ have norms at most $\rho,\alpha_C$. In the inverse geometric series each increment is at most $1/(1-\rho)$ or $1/(1-\alpha_C)$ times its linear term. Use $u_C^\top R_0u_C\le\osc(u_C)^2/4$ and $p^\top(u-r\one)=\bar u_C-r$. Thus $xA^\top(D_0-R)^{-1}A+x\|\tau\|^2$ is bounded by the left side of (R), giving $D-LL^\top-R\succeq0$. For $H=0$ first use $x\diag T$ for $D_0$. After subtracting $R_0$ its inverse still maps $T$ to $\one/x$, orthogonal to $A$. Thus one may subtract $xTT^\top/n$ as well, giving zero variance of the total.
+
+\step{Regression and support}
+Subscript 1 omits the exterior. Put $\Delta=I_F-T_F-A_F$ and $P=D_F-L_FL_F^\top\succ0$ by $\|S\|<x$. Direct multiplication gives
+\form{}{(P^{-1}\Delta)_i=(\Delta_i/T_i+g_i^\top Nz)/x,\qquad L_F^\top P^{-1}\Delta=Nz .}
+Shift the conditional mean by $-L_1Nz$ and use the Schur complement $D_1-xL_1NL_1^\top$ as conditional covariance. Averaging recovers the target. The Schur complement allows subtraction of every $R$. For $H=0$ the conditional central sum is fixed at $n-\sum_F I_j$.
+
+Put $G=D_1^{1/2}(I-D_1^{-1/2}R_0D_1^{-1/2})^{1/2}$ and $U=G^{-1}(xL_1NL_1^\top+\theta pp^\top)G^{-\top}$, so $0\preceq U\preceq I$. Take pairwise independent fair signs $\xi$ with projection onto the columns of $G^{-1}L_1$ bounded by $3.25$. Use fluctuation $G(I-U)^{1/2}\xi$. Since $p$ is proportional to the first column of $L_1$, $G^{-1}p$ lies in that span, as does the range of $J=I-(I-U)^{1/2}$. As $J^2\preceq U$, $|(GJ\xi)_j|\le3.25\sqrt{(GUG^\top)_{jj}}$. Also $G^\top\one_C=G^{-1}D_1\one_C$ lies in the span with norm $\sqrt{xT_C}$. Applying $(I-U)^{1/2}$ preserves membership and cannot increase length, proving the total bound.
+To bound $G\xi$ write on counts $G=D_1(I-D_1^{-1}R_0)^{1/2}D_1^{-1/2}$. Absolute row sums of $D_1^{-1}R_0$ are at most $\rho$ and $I-D_1^{-1}R_0/2$ is nonnegative stochastic. The square-root series has nonpositive coefficients after its constant, hence
+\form{}{|(G\xi)_j|/T_j\le
+\sqrt{x/T_{\min}}\,(2-\rho/2-\sqrt{1-\rho}).}
+Here $T_{\min}=t$. The auxiliary block is identity. Adding regression, projection and total rounding gives (S).
+
+\subsection{A conditional fixed-layer criterion}
+For $m>32$ labels and finitely many states prescribe in each state the layer $1\le k\le m/2$ and means $p'=q\one+\eta$, $q=k/m$, $\sum\eta_i=0$. Require mixed pair moments $L_{ij}=at_it_j+t_i f_j+t_j f_i$ for $i\ne j$, with fixed $t,f$ and $a>0$. Assume $\EE[(k-1)p'_i]=\sum_{j\ne i}L_{ij}$ and choose state weights $\gamma\ge0$, $\EE\gamma=1$, zero when $k=1$. With circles denoting centering, put $u=\sqrt a\,t^\circ+f^\circ/\sqrt a$, $v=f^\circ/\sqrt a$, $q_j=(k)_j/(m)_j$ using falling factorials, $c_1=q-q_2$, $c_2=q_2-2q_3+q_4$, $b_m=1-32/m$ and $\Lambda(w)=\|w\|_\infty/2+\sqrt{\|w\|_\infty^2/4+q\|w\|_2^2}$. It suffices that $m\osc(\eta)\le1$ when $k=1$, and otherwise
+\form{\tag{F}}{\min\left\{\frac{\sqrt{2k}\operatorname{osc}(\eta)}q,\frac{2\Lambda(\eta)}{q\sqrt{b_m}}\right\}
++\gamma\frac{2\Lambda(u)^2+32\Lambda(v)^2/b_m}{2c_2}\le1 .}
+Set $H_{ij}=q_2+(k-1)(\eta_i+\eta_j)/(m-2)$ and $R_{ij}=L_{ij}-\EE H_{ij}$ off diagonal, zero on it. Their row sums are $(k-1)p'$ and zero respectively. Prescribe $H+\gamma R$ in each state, giving the correct mixture. At $k=1$ simply sample according to $p'$.
+
+For $k\ge2$ test nonnegative quadratics $P$ on the layer of $k$-sets $S$, normalized to uniform mean one. Under the law weighted by $P$, write $U_S=\sum_{i\in S} w_i$ for a zero-sum vector $w$.
+Put $W=\mathbb E_P\sum_{i\in S}w_i^2,\ D_w=\|w\|_2^2,\ H_*=(1-2q)W+qD_w,\ Z=\mathbb E_P U_S^2$. Pair $k$ sites sampled uniformly from the complement to $S$ at random. Given the unoriented matching under the original law the orientations are independent signs. For independent fair signs $\varepsilon$, a nonnegative quadratic $g$ on their cube and $R=b^\top\varepsilon$,
+\form{}{|\mathbb E(gR)|\le\sqrt2\,\|b\|_2\mathbb E g,\qquad
+ \mathbb E(gR^2)\le16\|b\|_2^2\mathbb E g .}
+For the first bound use the odd part of $g$, namely $a^\top\varepsilon$. Positivity implies $\mathbb E|a^\top\varepsilon|\le\mathbb E g$. Put $h=|a^\top\varepsilon|$. The nonconstant Walsh terms of $h$ have degree at least two. Flipping each sign gives $2\operatorname{Var}h\le\sum_i\mathbb E(h-h^{(i)})^2/4\le\sum_i a_i^2$, hence $\mathbb E h\ge\|a\|_2/\sqrt2$. The second bound uses $\|g\|_4\le3\|g\|_2$, interpolation $\|g\|_2\le9\mathbb E g$ and $\mathbb E R^4\le3\|b\|_2^4$.
+Given the matching take $g=P(S)$. Call the partner side $S'$. Weighting by $P(S)$ changes only the distribution of $S$, leaving the partner law given $S$ unchanged. Thus $\mathbb E[U_S-U_{S'}\mid S]=U_S/(1-q)$, and the weighted expected sum of squares across both sides is $H_* /(1-q)$. Apply the first bound to $w_i^2$ and use $(w_i^2-w_j^2)^2\le\|w\|_\infty^2(w_i^2+w_j^2)$ to get
+\form{}{|W-qD_w|\le\sqrt{2(1-q)}\|w\|_\infty\sqrt{H_*}.}
+Thus $y=\sqrt{H_*/(2(1-q))}$ satisfies $y^2\le qD_w+(1-2q)\|w\|_\infty y$, giving $y\le\Lambda(w)$. For $w_i$ the weighted expected sum of squared pair differences is $H_* /(1-q)+2Z/(m-k)$ by uniformity of each partner given $S$. Hence
+\form{}{Z/(1-q)^2\le16(H_* /(1-q)+2Z/(m-k)).}
+Solve and apply the linear sign bound again, using also $\sum_{\mathrm{pairs}}(w_i-w_j)^2\le k\osc(w)^2$, to get
+\form{\tag{7}}{\begin{gathered}
+|\EE_P U_S|\le(1-q)\min\{\sqrt{2k}\osc(w),2\Lambda(w)/\sqrt{b_m}\},\\
+Z\le32(1-q)^2\Lambda(w)^2/b_m.
+\end{gathered}}
+Let $X$ denote the indicators. Reduce using $X_i^2=X_i$, $\sum_i X_i=k$ and $\sum_{j\ne i}X_iX_j=(k-1)X_i$, which also hold for the target moments. For off-diagonal row sums $r_i$ subtract $z_i+z_j$ from off-diagonal coefficients, choosing $(m-2)z_i+\sum_j z_j=r_i$. This system is invertible. Absorb the change into linear terms and center them. Uniform expectations of centered parts vanish, giving $P=1+\sum A_i X_i+\sum_{i<j}B_{ij}X_iX_j$ where $\sum A_i=0$ and $B$ is symmetric with zero diagonal and row sums. Here $B$ is local. Expanding by index coincidences yields
+\form{}{\begin{aligned}
+c_1 A^\top w&=\mathbb E_P U_S,\\
+2c_2\sum_{i<j}B_{ij}w_i w_j&=Z-c_1 D_w-\frac{m-2k}{m-2}(W-qD_w).
+\end{aligned}}
+Indeed $q-3q_2+2q_3=c_1(m-2k)/(m-2)$, and pairs sharing two, one or no indices contribute $q_2,-2q_3,q_4$ via zero row sums. For a polynomial vanishing on the layer, omit the constant terms and take $w=e_i-e_j$ to see all canonical coefficients vanish.
+
+The amount deducted from $Z$ lies in $[0,2\Lambda(w)^2]$ since $c_1\ge q(m-2k)/(m-2)$ and $qD_w+2\|w\|_\infty\Lambda(w)\le2\Lambda(w)^2$. At the specified moments the test gives
+\[
+ 1+A^\top\eta+\gamma\sum_{i<j}B_{ij}(u_iu_j-v_iv_j),
+\]
+as constant and single-index terms are orthogonal to $B$. Applying the two identities with (7) and $c_1\ge q(1-q)$ bounds the loss by (F), proving feasibility.
+\section{The first grouping}
+Assume strict failure with $d\ge25000$, $n\ge.84/e^2$ and use Appendix K. Since $r\le r_0$ we have $k\le k_c=2t_0(1-t_0)$.
+We have $e\le.0342,\ n>718,\ a>.9986$. In particular $(d+1)t_0\le n$. Test $t=.63e$ in the equal-tail comparison with $h'=1/(ne^2)$ to obtain
+\form{}{\delta/e\le.63+1.26(1-1.26e)\sqrt{x(1-.63h')},\qquad
+(\delta/e)^2+h'\le1.89^2 .}
+The first uses $.63\cdot1.26^2>1$. If at the test point $b\ge0$ then $\delta/e\le .63a$ also suffices. Hence $x>.935$. For the second, square $.63+1.26\sqrt{1-.63h'}$ and add $h'$. Its derivative in $h'$ is negative. Use $\sqrt x\le1-\delta/2$, distinguishing $\delta/e\le1.78$ and its complement, to get $\delta/e\le1.89-2e$.
+Let $G(t)=t(r-b(t))^2$ on $[0,k]$ attain its maximum at $z$. Write
+\form{}{Z=z/e,\quad ew=r-b(z),\qquad p=r/(ew),\quad q=dz/n .}
+By $k\le2t_0$ and $\delta/e\le1.89$, for $d\ge25000$ we have $k\le3.79e$. The derivative of $G(t)=t(r-b(t))^2$ on $(0,k)$ has the sign of $k-3t+2t(k+t)$, strictly decreasing through zero. The peak $z$ satisfies
+\form{}{k=\frac{z(3-2z)}{1+2z},\quad
+\frac z{t_0}\le\frac{2(1+2z)}{3-2z}<1.}
+Substitute $1.51e$ into $k(z)$ to get $z<.052$. This justifies the strict bound on $z/t_0$, so $b(z)<0$ and $q=dz/n\le z/t_0<1$. Use $ew=2z(a+2r)/(1+2z)$ and $\delta+r=(1.5-z)ew$ to obtain
+\form{\tag{12}}{\begin{aligned}
+w/Z&=2a/(1+2z-4pz),\quad \delta/e=(1.5-z-p)w,\\ &\quad p\le1.5/(2-2t_0)<.85,\\
+q(3-2z-2p)&\le1+2z-4pz,\\
+V_b\le J&=dG(z)-nr^2=Zw^2(1-p^2/q),\\
+P(z)&=Zw^2(1-p)^2/(1-q)=J+Zw^2(p-q)^2/(q(1-q))\le x .
+\end{aligned}}
+Here $q\le z/t_0$ gives the budget inequality, $r\le r_0$ the bound on $p$, and the last line uses the equal-list comparison. We claim
+\form{\tag{25}}{V_b>x-79e^2,\qquad x-V_b<7.1(ew)^2.}
+
+\step{Group masses}
+Put $v=2.68e,\ c(t)=\min(v,b(t))$, $k_1=(\delta+v)/(a+2v)$ and $B_c=\sum\lambda_i c(\lambda_i)$. Then $r_0<2.30e$. Split each target at least $k_1$ equally at its location into pieces in $[k_1,2k_1)$. Their two clipped values stay $r,v$, preserving $V_b,B_c$. Lay out the targets in increasing order on $[0,n]$. Divide into $m=\lceil n/2.33\rceil$ equal intervals and group by left endpoints. Group mass $T_j$ differs from $n/m$ by less than $2k_1$. Let $l_j$ be the smaller of the group minimum and $k_1$, and set $\beta_j=\beta(l_j),\ c_j=c(l_j)$. By monotonicity the sum of within-group ranges is at most the full range, so
+\form{}{C=\sum T_j c_j\ge B_c-T_{\max}(\delta+v),\qquad
+\sum T_j\beta_j\le0.}
+By \cert{08}, $2k_1<.265$ and $2.05\le T_j\le2.60$. For $\beta_j\le u_j\le c_j$ with $\sum T_j u_j=0$ apply (R) without reserve, exterior or auxiliaries. Its condition becomes
+\form{\tag{10}}{\sum T_j u_j^2+\frac{\operatorname{osc}(u)^2}{4(x-.5/T_{\min})}\le x.}
+By (S) and \cert{08}, $0\le Y_j\le2.18T_j$, enough for the capacity condition with $l_j\le k_1$. Since $u_j\le b(l_j)$, (U2) would contradict failure. Thus (10) cannot hold.
+
+\step{Insufficient positive bias}
+Before splitting we have
+\form{\tag{26}}{r_0(n-(d+1)t_0)\le B_c,\qquad
+V_b\le \max(2r_0,r^2/(v-r_0))B_c .}
+The first follows from the tangent bound in Appendix K. For the second compare $t\beta(t)^2$ to $tc(t)-r_0(t-t_0)$.
+At $t=t_0$ both compared terms vanish. For other $t\le k_c$ bound the ratio by $ta(1-2t_0)/(1-2t)$ by rewriting $t c(t)-r_0(t-t_0)$ as $a(t-t_0)^2/[(1-2t)(1-2t_0)]$ and using $|\beta(t)|\le |b(t)|$. At $k_c$ this gives at most $2r_0(1-t_0)$. On $[k_c,k_1]$ use $r_0^2/[b(t)-r_0+r_0t_0/t]$ with increasing denominator since $b'(t)\ge b'(t_0)=r_0/t_0$. For $t\ge k_1$ use $r^2/(v-r_0)$. Sum before splitting.
+If $C<0$, then $B_c<2.60(v+\delta)$. Combining (26) with the equal-list test at $\delta/2$ gives $\delta<.07$, $r_0/e<1.74$ and, for $\beta_i=\beta(\lambda_i),\ \theta_i=\beta_i/a$, $\sum\lambda_i\theta_i^2<.112$ (\cert{08}).
+Restart from the original targets and split $\lambda_i\ge k$ equally into $[k,2k)$. Now $2\lambda_i(1+\theta_i)<.69$ by $2k\le4t_0$, preserving balance and $V_b$.
+Take pairwise independent candidates at marginals $p_i=2\lambda_i(1+\theta_i)/.69$ and set $h_i=\theta_i/(1+\theta_i)$. Then $h_i^2<.006$, $\sum p_i h_i^2<.35$ and $\sum p_i=m_0=2n/.69$. Starting with independent candidates, by (A), \cert{08} and separation we may require $\sum_{\text{cand}}h_i^2\le.55$ and count $m\ge m_0-3.9\sqrt{m_0}$ simultaneously.
+Given the candidates use the Gaussian sign construction in L with correlations $-h_i h_j$, zero means and absolute sign sum at most $6.1\sqrt m$. Keep positive signs. Their number is at least $(m-6.1\sqrt m)/2>n$ since $m_0-10\sqrt{m_0}>2n$. Pair inclusion probabilities are
+\form{}{\frac{\lambda_i\lambda_j}{.69^2}(1+\theta_i+\theta_j).}
+Use the pair weights of Appendix L with $c=.69^2a$. Off-diagonal factorial moments are then $\lambda_i\lambda_j(a+\beta_i+\beta_j)$. Set the diagonal to $\lambda_i^2(a+2\beta_i)-\lambda_i(\delta+\beta_i)\ge0$ since $\beta_i\le b(\lambda_i)$ and $\lambda_i<1/2$. Balance gives row sums $(n-1)\lambda_i(1+\beta_i)$ and hence the required total. This gives equality in (M), a contradiction.
+
+\step{One compensation with two bounds}
+Thus $C\ge0$. Let $A=\sum T_j(c_j-\beta_j)$, $\Delta=-\sum T_j\beta_j$. Then $0\le\Delta\le\min(A,2.60(\delta+r))$ by the same range argument. Take $u_j=\beta_j+\epsilon_j$, $\epsilon_j=(\Delta/A)(c_j-\beta_j)$, using zero for $A=0$. Only groups with $\beta_j=r$ receive compensation. Center squares at $r$ and use balance. Since $(r-\beta(t))^2$ decreases, replacing each group by its left endpoint costs at most the largest mass times the total range. Thus
+\form{}{\sum T_j u_j^2\le V_b+2.60(\delta+r)^2+\Delta\max_j\epsilon_j .}
+With $\max\epsilon_j\le v-r$ the increment is at most $2.60(\delta+v)^2$, the range at most $\delta+v$. Failure of (10) gives the first part of (25). Next $c-\beta$ is monotone with range at most $v-r$. By (26) and $r^2(v-r)\le4v^3/27$,
+\form{}{A/(v-r)\ge B_c/(v-r)-2.60\ge V_b/(12.4e^2)-2.60>55.}
+Hence $\max\epsilon_j\le\Delta/55$, the range is at most $(1+2.60/55)(\delta+r)$ and (10) fails again. Substitute $\delta+r=(1.5-z)ew$ for the second part of (25). Scalar comparisons are in \cert{08}.
+\section{Concentration in three steps}
+\subsection{Peak loss}
+Pad the low list to $d$ terms $t_i$ and put $y_i=t_i/z-1,\ l=\overline y,\ \alpha=2z/(1-2z),\ L=(x-V_b)/(Zw^2)$. Bars denote ordinary averages over these $d$ terms. Subtraction gives
+\form{\tag{13}}{\begin{aligned}
+\frac{b(t_i)-b(z)}{ew}&=\frac{y_i}{2(1-\alpha y_i)},\qquad -1\le y_i\le 2/(1+2\alpha),\\
+L&\ge \frac{(p-q)^2}{q(1-q)}+\overline{y^2 R(y)},\\
+R(y)&=\frac{1+\alpha}{1-\alpha y}-\frac{1+y}{4(1-\alpha y)^2},\\
+p/q&=1+l/2-\tfrac{1+\alpha}2\overline{y^2/(1-\alpha y)} .
+\end{aligned}}
+Indeed for $y=y_i$ the peak equation gives
+\form{}{\psi(y)=\frac{r-b(t_i)}{ew}=1-\frac{y}{2(1-\alpha y)},\quad
+1-(1+y)\psi^2=y^2R(y).}
+Average these identities with $\overline{(1+y)\psi}=p/q$ by balance. At a padded entry $y=-1$ the loss is one, so the missing fraction is at most $L$.
+For $g(t)=(\sqrt{x/n},b(t))^\top$ expand the trace contribution,
+\form{\tag{14}}{\begin{gathered}d t_i\|g_i\|^2=d z\|g(z)\|^2+
+Zw^2\left[A_1 y_i+y_i^2\left(\frac{p(1+\alpha)}{1-\alpha y_i}-R(y_i)\right)\right],\\
+A_1=q-p+q(x-J)/(Zw^2).\end{gathered}}
+The constant is $qx+Zw^2(1-p)^2\le x$ since $P(z)\le x$. Here $g_i$ denotes $g(t_i)$.
+Write $K$ for the coefficient in $x-V_b<K(ew)^2$. In (12)--(13),
+\form{}{0\le p\le.85,\quad 0<q\le.81,\quad .49\le Z\le1.51,\quad L\le.25 .}
+Indeed $z<1.51e$, $q\le z/t_0\le2(1+2z)/(3-2z)$, $w/Z=2(a+2r)/(1+2z)\le2(1+2r_0)\le2(1+4.60e)$ and $Zw^2\ge V_b>.935-79e^2$.
+In (13) the sign of $R'(y)$ is that of $(\alpha(1+\alpha)-1/4)(1-\alpha y)-\alpha(1+y)/2$, negative by $z<.052$. Since $1/R$ is a squared affine function divided by a positive affine function it is convex, giving $1/R(y)\le1.334+1.335y_+$ from endpoint values $1/(.75+\alpha)$ and $4/(1+2\alpha)^2$. Also $R(y)\ge R(2/(1+2\alpha))=(1+2\alpha)^2/4\ge1/4$, hence $\overline{y^2}\le4L$ and $D/d=(\overline{y^2}-l^2)/(1+l)^2$. Cauchy--Schwarz gives $|l|\le\sqrt{(1.334+2.67\sqrt L)L}$.
+For exterior fraction at most $.18$ the excess trace in (14) is bounded by
+\form{\tag{28}}{R_*=K(ew)^2\left[2q\sqrt{.18L}+
+\frac{4p-1+\sqrt{(4p-1)^2+.18}}2\right].}
+Indeed set $u=d^{-1}\sum_{i\in F}y_i^2R(y_i)$ with exterior $F$. By (13), $|p-q|\le\sqrt{L-u}/2$. Also $(1+\alpha)/[(1-\alpha y)R(y)]\le4(1+\alpha)/(1+2\alpha)\le4$, so the excess is at most
+\form{}{Zw^2\left[2qL\sqrt{.18L}+\sqrt{.18u(L-u)}+(4p-1)u\right]}
+Maximize the last two terms over $0\le u\le L$ to get (28).
+
+\subsection{Grouping with a shifted grid}
+Use the successive $(K,f,P)$ triples $(7.1,.047,4.19)$, $(2.8,.070,3.45)$ and $(1.36,.074,3.35)$. Here $f$ is the fraction trimmed at each end and $P$ a step limit. By \cert{08}, (12)--(13) imply
+\form{}{\begin{gathered}
+Z>.60,\quad T>.52/e^2>440,\quad 1/n<.68e^2,\quad
+(T+4.91e(d-m_0+1))/n<.71,\\
+r/e<1.24,\quad w<1.91,\quad k<.096,\quad |l|<.15,\quad
+L<.00191K,\quad\alpha<.070 .
+\end{gathered}}
+Here $m_0$ counts original low sites. The missing fraction is at most $L$, so high sites with $k\le\lambda_i<k_1$ have total mass at most $4.91e(d-m_0+1)$. Other high sites have mass above $.29n$. Split them at their locations into $[k_1,2k_1)$. Combine the smaller high sites into a first group and, if below $4.5$, add split sites until first reaching $4.5$. The remaining high group has $T_2>.29n-4.5-.265>.27n>190$.
+Sort by $t_i$ and send $\lceil fd\rceil$ entries from each end to the exterior, including padding. Set $L_* = .00191K$ and $b_-=\sqrt{L_*/(.75f)},\ b_+=\sqrt{L_*/(.50f)}$. We have $b_+<.78$. For the monotone loss away from zero $y^2R(y)$ use $R\ge.75$ on the negative side and on $[0,.78]$ use $R\ge.50$, leaving $y\in[-b_-,b_+]$. These follow from $R$ since on $0\le y\le.78,\ 0\le\alpha\le.07$ the function $R$ increases in $\alpha$. Put
+\form{}{\begin{aligned}
+U&=1+b_-/2,\quad D_*=\frac{\sqrt{(4/3+2)L_*/f}}{2(1-.07 b_+)^2},\\
+W_*&=\sqrt{\left((1+b_-/4)^2/.75+2\right)L_*/f}.
+\end{aligned}}
+The remaining $b(t)$ range is at most $D_*ew$ and the $(r-b(t))^2$ range at most $W_*(ew)^2$. For opposite signs the trimmed tails give $.75y_{\min}^2+.50y_{\max}^2\le L_*/f$. Apply weighted Cauchy--Schwarz and bound the derivative of $y/[2(1-\alpha y)]$ at $b_+$. For the latter put $\psi=1-y/[2(1-\alpha y)]$. On the negative side $\psi^2-1\le |y|(1+b_-/4)$, on the positive side $1-\psi^2\le y$ since $\alpha(1-\alpha y)\le1/4$. Apply the same inequality, using only the farther endpoint when both have the same sign.
+For remaining mass $T'$ use step $P'=T'/\lceil T'/P\rceil$ uniformly shifted within one step. Bin by right endpoints. Send the two incomplete bins outside. Their lengths sum to $P'$. The first receives at most its length and the last at most one extra site, hence together at most $P+.10$. Ignore the finitely many exact alignments. The exterior fraction is at most
+\form{}{f_0=2f+2/d+(P+.10)/[(1-b_-)dz]<.16 .}
+Certificate \cert{08} gives $f_0+R_*<.17$. The exterior sum of $p_i$ is at most $1.065(f_0+\sqrt{4Lf_0})T/.85<.32T$, also bounding its mass. Hence $T'>299$ and $P-P'<.07$. Each complete group has mass in $[P-.17,P+.10]$. Exterior sites satisfy $|u_i|\le1.89e,\ \|g_i\|<.071$ so after omitting zeros apply (27).
+Use minimum biases on complete groups, original biases outside, $r$ and $r+\Delta/T_2$ on the high groups, where $\Delta$ is the deficit from complete groups. The range estimate gives $\Delta\le(P+.10)D_*ew$. Center the square at $r$. Each adjacent square difference is multiplied by at most the distance from the left site's right endpoint to the next grid line, which bounds the mass to its right in that group. The mean distance is $P'/2$. Incomplete bins cost nothing. Fix a shift with square increment at most $PW_*(ew)^2/2$. Compensation costs $\Delta^2/T_2$ and the rounded range is at most $(U+(P+.10)D_*/190)ew$. Apply (R) as in (10) with exterior terms included in the square sum but omitted from the rounding block and its extrema. The new coefficient is
+\form{\tag{29}}{K_{\mathrm{new}}=\frac{P W_*}2+\frac{((P+.10)D_*)^2}{190}
++\frac{(U+(P+.10)D_*/190)^2}{4(.935-.5/(P-.17))}.}
+Let $g$ bound $\|g_j\|$ in the center. For full groups use $e\sqrt{q/Z+w^2\max(p,1-p+b_-/2)^2}$. For high groups use $r/e+(P+.10)D_*w/190$ for relative bias divided by $e$. Exterior low sites have $u_i=b(t_i)$, giving $p_i(1-p_i)=xt_i-t_i^2\|g_i\|^2$, so (27) supplies the correct diagonal. Since $\|N\|\le1/.765$, (S) bounds $|Y_j/T_j-1|$ by
+\form{}{g\left(1+\frac{2.80}{.765}+3.25\sqrt{1+.17/.765}\right)+
+\frac{2-\rho/2-\sqrt{1-\rho}}{\sqrt{P-.17}},\quad
+\rho=\frac{.5}{.935(P-.17)}.}
+In each round this is below one and the second high bias below $2.68e$, by \cert{08}. Thus real counts lie in $[0,2T_j]$ and rounding meets capacity. Use (U2) with the minimum target in each group capped at $k_1$. Applying (29) successively gives the necessary bounds $K=2.8,1.36,1$.
+\subsection{Inputs to the central construction}
+Write $q'=T/n,\ H_0=T(1-q'),\ b_s=b(s)$ and
+\form{}{F=1-p-\frac l{2(1-\alpha l)},\qquad
+\lambda=\frac{(1-q')s b'(s)}{|b_s|}.}
+Here $F$ is scalar, with $F$ also used separately for the exterior set. By (13),
+\form{}{\begin{aligned}
+-b_s&=ewF,\qquad h=\frac{Zw^2 F(1+l)^2}{2(1-\alpha l)^2},\\
+\lambda&=\frac{(1-q')(1+l)}{2F(1-\alpha l)^2},\\
+F&\ge1-q'-(1-q)l/2-\frac{\alpha l^2}{2(1-\alpha l)} .
+\end{aligned}}
+With $s=z(1+l)$, $q'=q(1+l)$ and $h=\lambda P(s)\le\lambda$, the $K=1$ enclosure in \cert{08} gives (30) below.
+
+\section{Central grouping and the variance margin}
+Suppose a strict counterexample survives Appendix N. Write $b_i=b(t_i)$,
+$\bar b=B/T$, $d_i=t_i/s-1$, $D=\sum d_i^2$ and $\sigma^2=D/d$, including padded zeros.
+We force $D<.16$ and $V<.60$. The $K=1$ enclosure (\cert{08}) gives
+\form{\tag{30}}{\begin{gathered}
+e\le.0342,\quad x>.935,\quad a>.9986,\quad .583e\le s\le.89e,\\
+.665e\le-b_s\le1.335e,\quad T>498,\quad q'\le.58,\quad k\le.088,\\
+.383\le h\le\lambda\le.544,\quad s^2(1-q')<.000552,\quad L<.00191,\\
+|l|<.053,\quad R_*<.005,\quad \sigma^2<.0085 .
+\end{gathered}}
+Thus $s<.0305$ and $1-2t_i\ge.824$. By (1),
+$U/|B_0|\le.544\sigma^2/(.42\cdot.824)<.014$, so $V\ge V_0$.
+On $|T'-T|\le1.11$ the equal-list mean $T'+df(T'/d)$ has derivative at
+least $x$, and $T'b(T'/d)<-1$. The preimages of bracketing
+half-integers are at most $1.07$ apart and have $V_0\ge1/4$ by
+Appendix K. Since $T V_0''(T')<2$ (\cert{09}), chord interpolation gives
+\form{\tag{31}}{V_0(T)\ge1/4-.287/T.}
+
+\step{Trimming}
+Use the rows below with $D_*=D$ in the first case and
+$D_*=\sum_i\min(d_i^2,.33^2)$ in the second.
+\[
+\begin{array}{c|ccccccc}
+ & f_0&W&v&p_F&c_T&c_\tau&C_*\\ \hline
+D\le6 & .080&.08&.91&.14&.84&8.2&.108\\
+D>6 & .075&.30&.67&.16&.80&14&.344
+\end{array}
+\]
+Sort the targets. Remove $m_0=\lfloor f_0d\rfloor$ in total from the ends,
+minimizing the retained width $w_C$. Then
+\form{\tag{32}}{w_C\le Ws,\qquad w_C^2\le 2s^2D_* /(f_0d).}
+Indeed the pairs $(j+1,d-m_0+j)$, $0\le j\le m_0$, are disjoint and each
+has gap at least $w_C$. Summing their squared deviations gives both
+bounds for $D\le6$. Otherwise a gap above $.30s$ forces a gap above
+$\Delta=.30\cdot.947$ in $y_i=t_i/z-1$. The losses in (13)
+sum to at least $.67\Delta^2/2$ for such a pair, since $R\ge.67$ on
+$[-\Delta,\Delta]$ and $y^2R(y)$ increases outwards. Thus $w_C>.30s$
+would give $L\ge.075\cdot.67\Delta^2/2$, contradicting (30). Now even
+one square at its cap suffices to pay $w_C^2/(2s^2)$ per pair.
+
+The retained mean differs from $s$ by at most
+$s\sigma\sqrt{f_0/(1-f_0)}$ by Cauchy--Schwarz.
+Hence retained targets lie in $[vs,(2-v)s]$. Close groups successively at
+mass $6.70$, giving $6.70\le T_j\le6.76$. Send the incomplete remainder,
+the three widest groups and all trimmed sites to the exterior $F$.
+The remaining groups $C$ have widths $w_j$ with
+$\max w_j=w_4\le w_C/4$ and
+$\sum w_j^2\le w_4(w_C-3w_4)\le w_C^2/12$.
+The exterior fraction is at most $f_0+4\cdot6.76/(vT)<p_F$ and its
+mass fraction at most $p_F+\sqrt{p_F}\sigma<1-c_T$.
+
+\step{A sufficient inequality}
+Keep exterior sites as singletons, dropping zeros. Use
+$u_j=\sum_{i\in j}t_i b_i/T_j$. In each central group let
+$\omega_j$ be the range of $b_i$ and use an auxiliary $Z_j$ with
+$\tau_j=c_\tau\omega_j$ if $\omega_j>0$. Write
+$H=n-T$, $\bar b_C=\sum_C T_j u_j/T_C$ and
+$\alpha_C=(1/T_C+1/H)/(4x)$. Since $B=-Hr$ and
+$\sum_j T_j u_j^2+Hr^2\le V_b$, (R) applies if
+\form{\tag{20'}}{x-V_b\ge
+ x\|\tau\|_2^2+\frac{(\bar b_C-r)^2}{4x(1-\alpha_C)}
+ +\frac{\osc(u_C)^2}{4(x-.5/6.70)}.}
+Indeed (28) bounds the exterior trace by $p_F+R_*<.17$.
+As in Appendix N, $\|g_i\|<.071$ and $\sum_F p_i<.32T$, so (27)
+applies. On the center $b<0$, $|b|,|f'|<.059$ and
+$b'\le b_*=[1-2(2-v)\cdot.0305]^{-2}<1.19$.
+Since $t_i/z\ge.67\cdot.947$, the norm bound of Appendix N
+with negative half-width $.185$ gives $\|g_j\|\le.053$.
+Use $a_0\le2.80/.765$, $a_1\le1+.17/.765$ in (S).
+The relative displacement from $T_j$ before sum-preserving rounding
+is below $.85$, hence $1\le K_j\le13$.
+The total low count is below $n$, and
+\[
+ |Z_j|\le Z_*=1+(2.80/.765+3.25\sqrt{1+.17/.765})c_\tau b_* Ws/4 .
+\]
+The support estimates and scalar bounds below are detailed in \cert{09}.
+
+\step{Splitting a central group}
+Given the counts and auxiliaries put $y=K_j$, $W_j=1+Z_j/\tau_j$
+(or $1$ without an auxiliary), and prescribe the conditional means
+\[
+ p'_i=t_i y/T_j+t_i(b_i-u_j)W_j,\qquad \eta_i=p'_i-y/m
+\]
+for the $m$ sites. For present auxiliaries, (R) gives $\EE K_l W_j=T_l$
+and $\EE W_jW_l=0$ for $l\ne j$. Without one the correction vanishes.
+Thus $\EE p'_i=p_i$, and conditionally independent splits across groups give
+$L_{ib}=t_i t_b(a+b_i+b_b)$ for distinct sites in different groups,
+including exterior singletons. Within a group,
+\[
+ \EE[(y-1)p'_i]=t_i[T_j(a+u_j+b_i)-\delta-b_i]
+ =\sum_{b\in j,\ b\ne i} L_{ib}
+\]
+by $\delta+b_i=t_i(a+2b_i)$. For (F) use layer $y$ and
+$\gamma=y(y-1)/F_2$, $F_2=\EE[y(y-1)]$. Here
+$m\ge150$, $F_2/T_j^2=a+2u_j-(\delta+u_j)/T_j>.86$
+and $c_2\ge.84q_2$ for $y\ge2$.
+With $R=W/(4v)$ and $\bar t=T_j/m$, we have $w_j\le R\bar t$.
+Since $b_i-u_j$ straddles zero,
+\form{\tag{33}}{m\osc(\eta)\le Ry+A_*,\qquad
+A_*=6.76(1+R)(b_*Ws/4+Z_*/c_\tau).}
+Consequently the linear cost in (F) is at most
+\form{\tag{34}}{R+A_*\quad(y=1),\qquad
+ \sqrt{2y}(R+A_*/y)\quad(y\ge2).}
+The vectors $u,v$ of (F) have ranges at most $1.066R\bar t,.066R\bar t$
+by $|f'|\le.065$. A centered vector of range $b$ has squared norm
+at most $mb^2/4$ by comparison with its midrange, hence
+$\Lambda\le b(1+\sqrt{1+y})/2$. Using $32/b_m<41$ bounds the quadratic
+cost for $y\ge2$ by
+\form{\tag{35}}{\frac{(2\cdot1.066^2+41\cdot.066^2)R^2}{2\cdot.86\cdot.84}
+\left(\frac{1+\sqrt{1+y}}2\right)^2 .}
+The sum is below one by \cert{09}. Check $y=1,2$ directly and use
+convexity of (34) in $\sqrt y$ and monotonicity of (35) on $[3,13]$.
+This realizes $p,M$ on the low sites. The large group takes the
+remainder, of mean $H(1+r)$ and with (M) tight by zero total error.
+Its capacity is $H/k>4n$. Use (U2) at $l=k$ with $b(k)=r$.
+This proves that a counterexample must violate (20$'$).
+
+\step{A common variance comparison}
+Expanding around $\bar b$, then $b_s$, gives
+\form{\tag{17}}{\begin{aligned}
+ H_0(x-V_b)&=V-H_0\sum_i t_i(b_i-\bar b)^2\\
+ &=V_0+2|B_0|U-q'U^2-H_0\sum_i t_i(b_i-b_s)^2.
+\end{aligned}}
+By (32) the first and third costs in (20$'$), multiplied by $H_0$,
+sum to at most $C_*sD_*$. For the middle term the secant formula
+gives
+\[
+ T_C|\bar b_C-\bar b|
+ \le\frac{b'(s)(1-2s)}{.824}\sum_{i\in F} t_i|t_i-s|+\frac{T_F}{T}U .
+\]
+Since the sum is at most $ds^2(\sqrt{p_F}\sigma+\sigma^2)$ by Cauchy--Schwarz
+and $r-\bar b\ge.986|b_s|/(1-q')$, we get
+$|\bar b_C-\bar b|\le r_*\sigma(r-\bar b)$, where
+\[
+ r_*=\frac{.544(\sqrt{p_F}+(2-c_T)\sigma_0)}{.986 c_T\cdot.824},
+ \qquad \sigma_0=\begin{cases}.016&D\le6,\\ .093&D>6.\end{cases}
+\]
+Using $H_0(r-\bar b)^2=x-V/H_0$ and (31), failure of (20$'$) implies
+\form{\tag{36}}{H_0(x-V_b)<1/4+.018/T+b_{**}\sigma+C_*sD_*,
+\quad b_{**}=\begin{cases}.16&D\le6,\\ .22&D>6.\end{cases}}
+The coefficient estimates are in \cert{09}. By (1) the last subtraction
+in (17) costs, per unit of $|B_0|U$ at site $i$,
+\[
+ c_i=\lambda(1-2s)\left(1+\frac{d_i}{1-2t_i}\right)
+ =\lambda(1-2s)+\frac{(1-q')(b_i-b_s)}{|b_s|}.
+\]
+Since $b_i\le r\le q'|b_s|/(1-q')$, the two forms bound $c_i$ by
+$\min(1.544,.544(1+|d_i|/.824))$. Each site contributes at least
+$h s d_i^2$ to $|B_0|U$ and $U/|B_0|<.014$.
+Thus the gain above $V_0$ in (17) is at least
+$s\sum_i d_i^2G(|d_i|)$, where
+\[
+ G(u)=.383\left[1.986-\min\{1.544,.544(1+u/.824)\}\right].
+\]
+We use just one endpoint argument for both bounds
+\form{\tag{37}}{\begin{aligned}
+ G(u)&>.108+.032/u^2+.051/u &&(u\ge.4),\\
+ G(u)&>.12+.344\min\{1,(.33/u)^2\} &&(u>0).
+\end{aligned}}
+On $[.4,.824/.544]$ and $[.33,.824/.544]$ respectively the differences
+are concave. Both endpoint values are positive in each case (\cert{09}).
+Above the common breakpoint both differences increase, and below $.33$
+the second is bounded below by its value at $.33$.
+
+For $D>0$ the error $(.287+.018)/T+b_{**}\sigma$, divided by $sD$,
+is at most $.032/D+B_*/\sqrt D$ with $B_*=.051,.070$ respectively,
+using $s\ge.583e$. For $.16\le D\le6$ use the first bound in (37)
+at $\sqrt D$ and monotonicity of $G$. For $D>6$ apply the second
+sitewise, observing $.032/6+.070/\sqrt6<.12$. Both contradict
+(31) and (36). Thus $D<.16$. Finally the first line of (17) and (36)
+give $V<.60$, since the centered loss is at most
+$1.544|B_0|U\le1.544\cdot.544sD/.824$.
+This covers $D=0$. Each padded zero adds $1$ to $D$, so $d$ low sites and one high site (K) exhaust the $d+1$ slots.
+
+\section{Exceptional sites and the last fixed layer}
+Under (30), $D<.16$ and $V<.60$, we have $|d_i|\le.4$, $|f'|\le.065$,
+$-.065<b_i<0$ and $B<-1$. Thus $V\ge\max\{.2494,\rho(\mu)\}$
+by (31) and Appendix K. Moreover (5) gives
+$|w_i|/t_i\le.0013+.559|d_i|$. See \cert{09} for the scalar estimates
+throughout this appendix.
+
+\step{Sampling the exceptions}
+Let $E=\{i:|d_i|>.079\}$, with complement $C$. Then $|E|\le26$ and
+$T_E\le(26+\sqrt{26\cdot.16})s<.856$. Select a subset $A$ of $E$.
+Give each exact pair $\{i,j\}$ probability $L_{ij}=M_{ij}+p_i p_j$,
+each singleton $\{i\}$ probability $p_i-\sum_{j\in E\setminus\{i\}}L_{ij}$
+and the empty set the rest. These are nonnegative since
+$.935t_i\le p_i\le t_i$ and $0\le L_{ij}\le t_i t_j$.
+The indicators $X_E$ have mean $p_E$ and covariance $P=M_{EE}$.
+
+With circles denoting centering on $C$, set
+\[
+ L=P^{-1}(X_E-p_E),\qquad D_A=w_E^\top L,\qquad
+ h_A=\sum_{i\in E}L_i(M_{iC})^\circ ,
+\]
+all zero if $E$ is empty. By the exterior inverse formula of Appendix L,
+$P\succeq.930\diag(t_E)$ and $\sum_E t_i|L_i|\le3.08$.
+Using $\sum_A |d_i|\le\sqrt{2D}$ and
+$\sum_E t_i|d_i|\le s(\sqrt{|E|D}+D)$ gives
+$|D_A|<.387$ and $\EE D_A^2=w_E^\top P^{-1}w_E<.0025$.
+Regression yields zero means for $D_A,h_A$ and
+$\EE X_iD_A=w_i$, $\EE X_i h_A=(M_{iC})^\circ$ for $i\in E$.
+
+\step{Three consecutive totals}
+Prescribe conditional mean $\mu+D_A$ and unconditional variance $V$
+for the low total $Y$. Translate and reflect so that $\mu$ becomes
+$v\in[0,1/2]$, reflecting the shifts as well. Since $|v+D_A|<1$,
+adjacent rounding gives total variance $\EE|v+D_A|-v^2$.
+This equals $\rho(\mu)$ for $v>.387$. Otherwise it is at most
+$\sqrt{v^2+.0025}-v^2$ by Cauchy--Schwarz. This function increases on $[0,.387]$ and stays below $.2494$.
+
+Center three consecutive integers at the integer nearest each conditional
+mean. At this mean the attainable variances range from the adjacent
+minimum to at least $.75$ using the two endpoints. Write
+$V'=V-\EE D_A^2\ge.2469$. If $V'\le.5$ interpolate all minima toward
+$.5$ in a common proportion to attain average $V'$. Otherwise take
+variance $V'$ in every state. Thus $|Y-\mu|<2$.
+Choose a conditional median $l_A$, preferring the middle integer.
+Adjust $\operatorname{sgn}(Y-l_A)$ at the median within $[-1,1]$
+to have conditional mean zero, calling the result $\zeta$.
+Then $\EE(Y\zeta)=\EE|Y-l_A|$. The conditional absolute deviation
+is at least the conditional variance for a middle median, since
+the distances are zero or one. For a unique endpoint median it is
+at least $.5$ by the mean constraint. Hence the unconditional
+deviation is at least $\min(V',.5)$ by construction. Consequently
+\[
+ \xi=\zeta/\EE|Y-l_A|,\qquad \EE(\xi\mid A)=0,\qquad
+ \EE(Y\xi)=1,\qquad |\xi|\le4.06.
+\]
+
+\step{Applying (F) again}
+On the $m\ge24974$ remaining sites put $k=Y-|A|$ and $q=k/m$.
+Since $T+B_0\le\mu\le T$, we have
+\[
+ .946<1-1.335e-4/T\le k/T\le q/s
+ \le(1+2/T)25000/24974<1.011.
+\]
+Thus $k>470$, $k\le m/2$ and $Y<n$. Given $(A,Y)$ prescribe
+\[
+ p'=q\one+\eta,\qquad
+ \eta=p_C^\circ+h_A+\xi(w_C^\circ-\EE[D_A h_A]).
+\]
+Regression and normalization give $\EE\eta=p_C^\circ$,
+$\EE X_i\eta=p_i p_C^\circ+(M_{iC})^\circ$ for $i\in E$, and
+$\EE Y\eta=\mu p_C^\circ+w_C^\circ$.
+The sums of $\EE p',\EE X_i p',\EE Yp'$ also match since
+$k=Y-\sum_E X_i$ and all moments of order at most two of $(X_E,Y)$
+already match. For $j\in C$ this gives
+\[
+ \EE[(k-1)p'_j]=\mu p_j+w_j-p_j-\sum_{i\in E}L_{ij}
+ =\sum_{b\in C\setminus\{j\}}L_{jb}
+\]
+by $w=M\one$ and $M_{jj}=p_j(1-p_j)$. Thus (F) applies with $\gamma=1$
+once its norm bound holds.
+
+Use scales $D_\infty=.082s$ and $D_2=.4s$. For a function of $t_i$
+with secant slope bounded in modulus by $c$ from $s$, centering on
+$C$ gives norms bounded by $cD_\infty,cD_2$. Indeed centering contracts
+the Euclidean norm and adds at most $cs\sqrt{.16/m}$ in sup norm.
+The factors for $t,f,p$ are $1,.065,1.065$, so those for $u,v$ of (F)
+are at most $1.066,.066$. The corresponding factors for $w,h_A$ are
+at most $.593,.018$, hence that for $\eta$ is below $3.52$.
+Substitution in the second linear bound of (F) gives total cost below
+one (\cert{09}). This realizes the remaining pair moments. The diagonal
+follows from binary counts, and regression gives all cross moments.
+Mixing therefore realizes $p,M$. Assign $n-Y$ copies to the unique large
+site. Zero total error gives (M), contradicting strict failure.
+
+This proves Theorem 4. Together with the overlapping range of Appendix J
+and the matching configurations of Appendix A this proves Theorem 1.
+
+\section{Index to the computational supplement}
+See the computational supplement on the following pages for the finite comparisons,
+including the analytic cases $k=2,3$ of \cert{04}. Run the scripts via
+\texttt{verify.py}.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ID & Appendix & Comparison & Script\\
+\midrule
+\textbf{C01} & D & Two long ranges & \texttt{C01\_verify\_tails.py}\\
+\textbf{C02} & E & Adjacent layer & \texttt{C02\_adjacent.py}\\
+\textbf{C03} & F & Ordinary terminal branch & \texttt{C03\_ordinary.py}\\
+\textbf{C04} & F & Frozen branch, $k\ge4$ & \texttt{C04\_terminal.py}\\
+\textbf{C05} & G & Large-$s$ switches & \texttt{C05\_kink\_verify.py}\\
+\textbf{C06} & G & Small-$s$ switches & \texttt{C06\_switch.py}\\
+\textbf{C07} & J & Positive anchor root & \texttt{C07\_audit\_anchor.py}\\
+\textbf{C08} & L--O & Grouping and contraction & \texttt{C08\_front\_certificate.py}\\
+\textbf{C09} & L, O, P & Support and separation & \texttt{C09\_audit\_post25.py}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+% Keep the supplement's original section numbers and unique PDF anchors.
+\setcounter{section}{0}
+\setcounter{subsection}{0}
+\setcounter{equation}{0}
+\let\thesection\originalsection
+\let\presectionnum\originalprefix
+\renewcommand{\theHsection}{supplement.\arabic{section}}
+\renewcommand{\theHequation}{supplement.\arabic{equation}}
+\makeatletter
+\def\@shorttitle{Mean Selection: Supplement}
+\def\@title{Computational Supplement to Sharp Mean Selection for Every Dimension and Budget}
+\def\@author{\authorcontact}
+% Retain the original spacing on the supplement's title page.
+\def\@starteditor{\noindent\small}
+\def\@editor{\mbox{}}
+\thispagestyle{empty}
+\@jmlrmaketitle
+\makeatother
+
+
+This supplement supplies the finite comparisons invoked in Appendices D--G,
+J and L--P. The statements in the paper fix the assumptions of each test.
+The labels \cert{01}--\cert{09} agree with Appendix Q, the script prefixes
+and the log. The numbers in parentheses below refer to the paper.
+The repository includes the complete source of each comparison.
+
+\section{Fixed-layer comparisons}
+\subsection{C01. A common test for both long ranges}
+All variables in these notes are local to the indicated tests. In the first six certificates, a reported exclusion refers to (B3), (B4) or (B7). Decimal endpoints are rational. For C01, C02, C04, C05 and C06 the binary grid exponents are respectively $52,48,48,60,62$. Endpoint operations round outwards. On a grid $1/S$ enclose $\sqrt{[a,b]/S}$ with integer endpoints $\lfloor\sqrt{aS}\rfloor$ and $\lfloor\sqrt{bS}\rfloor+1$ divided by $S$. Split unresolved boxes into closed children covering the parent, requiring both children. Bounds on true parameters can be used to intersect boxes. Positive scalings below concern the true parameters. Cancel factors before enclosing limits at zero.
+
+For a polynomial pulled back to $[0,1]$ with power coefficients $a_i$, the degree-$n$ Bernstein coefficients are $\sum_{i\le j}a_i\binom ji/\binom ni$. Their convex weights $\binom nj t^j(1-t)^{n-j}$ reproduce the polynomial. This sign test iterates across variables.
+
+Here $P_*,N_*,A_*,L_*$ denote $P,N,A,-R$ of the paper. For both C01 and C02 take $z=j/d$, $v=1/j$, $\ell=1-z$, $n=1-zv$, $m=\ell-zv$, $s_0=z/\ell$, $b=2+vc$, $y=1-zb$, $p=\ell y$ and $F=(1-p)/z=1+\ell b$. At the two endpoints $t_j,t_{j+1}$ the values of $nb$ are respectively
+\form{}{1-2v+\sqrt{(1+s_0v)(1-v)(1-2v)},\qquad
+1+\sqrt{(1-s_0v)(1-v)} .}
+Hence $0\le b\le2/n$ and $1\le F\le3$. Rationalize $c=(b-2)/v$ at the endpoints to get $c_-,c_+$, called \texttt{first} and \texttt{last}. For the child knot use $z/n$ in place of $z$. With $h=k-j$, $B=d(q-p)$, this gives
+\form{}{B=\min\left\{2-3z,\,
+-\frac{3z}n+\frac{2z^2(1+n)}{n^2}
++\ell c-\frac{1-z/n}{n}c_-(z/n,v)\right\}.}
+Restrict $[0,1/2]^2$ by $z(2+6v)\le1$ from $d\ge2j+6$. Put $u=u_j+zw$. On a single piece take $-1/4\le w\le0$. At a switch impose $c=c_+$ and $-1/4\le w\le\sqrt{(1-v)/(\ell m)}\le2$ by the slope difference and $\ell m\ge(1-v)/4$. Intersect boxes with these bounds. The normalized exchange expression is
+\form{}{\frac{k(d-k)/(d-1)-C-p(k+u)}z
+=\frac{h[nF-2-(h-1)v]-z(1-v)}n-pw-\frac{\delta}{z}.}
+If $nF-2-v\le-1/8$ this is at most $-1/(4n)+1/4\le0$, since $h\ge2$, $w\ge-1/4$.
+
+Put $\rho=\delta/z^2$, $R=r/j$, $Z=R-vp$. Subscript zero sets the parent correction to zero and child correction to $vz^2$. The quantities used in \texttt{terms} are
+\form{}{A=A_*/z^2,\quad P=P_{*,0}/(jz^2),\quad
+ X=[N_{*,0}/(j^2z)-P]/v,\quad Y=[A-L_{*,0}/(jz)]/v .}
+Restoring the correction gives $P_* /(jz^2)=P+\rho Z$ and changes the two difference quotients by $\rho(p-zR)$ and $-z\rho$. For $H_*=A_*N_*-L_*P_*$ this yields
+\form{}{H_*/(jz^3)=H_0+\rho H_1-z\rho^2Z,\quad H_0=AX+YP,\quad H_1=A(p-zR)+YZ-zP.}
+For fixed $z,v,c,w$, differentiating in $h$ gives $A_h=0$, $P_h=E=(1-v)\ell b^2$, $Y_h=M=-F+2Bv$, $R_h=v$, $X_{hh}=-2vF$. The verifier checks $P,A>0$ and $M,H_0,H_1,\partial_hH_0,\partial_hH_1<0$ at $h=2$. Half the second derivatives of $H_0,H_1$ are $-vFA+ME,vM$. The signs persist for all $h\ge2$, proving the test since $\rho\ge0,Z>0$.
+
+\subsection{C02. Adjacent layer}
+Write $\mathcal P,\mathcal N,\mathcal U,\mathcal A,\mathcal B,T'$ for $P,N,U,A,R,T$ of the paper. Use C01 with $B$ the second argument of the minimum, $q=p+zvB$, $e=1-2zv$, $T'=e/(vm)$. Intersect the square with $z(2+4v)\le1$. Since $n\ge7/8$, the endpoint bounds give $-40/7\le c\le4/7$. Start from $[-6,1]$ and intersect with the endpoints. Also check $p,q\le.84$ when $d\ge1001,k/d>.06$. Put $s_*=d-k$, $\tau=\min(1,\sqrt{1000/s_*})$ and
+\form{}{h_0=\frac{\tau}{1200z},\quad h=\frac\epsilon z,\quad
+w=\frac{\delta(p)}{z^2}=2h_0\min\{(192h_0-F)_+,72h_0\}.}
+On $120h_0<F<192h_0$ use $h=h_0$. Outside the closed interval use zero and at endpoints allow $[0,h_0]$. Take $\delta'=\delta(p)+z^2vL$ in E. By slope and cap use $L=0$ whenever $F-vB\ge192h_0$ or $F\le120h_0$ or $B\le0$. Otherwise use $L=2h_0\min(B_+,(F-120h_0)_+/v)$.
+
+If $s_*\le999$ then $z(1+1000v)\ge1$ and $v\ge1/1000$, allowing direct substitution. If $s_*\ge1000$ then $z(1+1001v)\le1$. Put $a=v/(mz)=1440h_0^2$ and lower bound it by $a_-$ from the lower endpoint of $v$ and upper endpoint of $mz$. If $10a_->F^2$, the cap applies and $h=L=0$, $w_-=a_-/10$ is a lower bound on $w$. Otherwise take $w_-=0$. If $128v<5F^2mz$ take $h=0$, else allow $0\le h\le F/120$. Use $L=0$ if $B\le0$ or if both $F-vB>0$ and $128v<5(F-vB)^2mz$. Else use $0\le L\le FB_+/60$ since a positive increase requires $F\ge120h_0$. All decisions must hold on the whole box.
+
+Split the half-slope interval into eighths where needed. Set $R=vr$, $L_p=R-vp$, $L_x=p-zR$, $T=(1-v)b-vFh$. Take the zero-correction $P,X$ of C01 at gap one and with its $w$ replaced by $-h$. This gives
+\form{}{v\mathcal P/z^2=P+wL_p,\quad v^2\mathcal N/z=P+wL_p+v(X+wL_x),\quad
+ v\mathcal U/z^2=T-vw .}
+If $nF-2-z(1-v)+nph\le0$ exchange suffices even omitting $-\delta(p)$. Else verify $P+wL_p>0$ and test $T-vw\le0$ to exclude by $\mathcal U\le0$. If needed check $A=\mathcal A/z^2>0$ and $q>0$. For the common, separate and penalized separate slopes respectively the input to \texttt{passes} is
+\form{}{Y_*=A/v+(\mathcal B+\eta)/z,\qquad
+ \eta=0,\quad z^2w(1-v)m/e,\quad z^2w(1-v)m/e+3jz^2w/(80T'^2) .}
+Use the last only if $s_*\ge1000$ and $50z\le3n$. Thus
+\form{}{\mathcal A\mathcal N+\mathcal B\mathcal P
+\le\frac{z^3}v\Big[AX+Y_*P+w(AL_x+Y_*L_p)\Big].}
+Verify strict negativity of the bracket, also checking $qe>vm$ for separate slopes. For $s_*\ge1000$ first check $L_p\ge0$ and $P+w_-L_p>0$. Test $T-vw_-\le0$ for exclusion. All three $Y_*(w)$ are nonincreasing by $e-m=z(1-v)\ge0$. With $\bar Y=Y_*(w_-)$ check
+\form{}{AL_x+\bar Y L_p\le0,\qquad
+AX+\bar Y P+w_-(AL_x+\bar Y L_p)<0 .}
+This works because the true denominator is positive when replacing $Y_*$ by $\bar Y$ before decreasing $w$.
+
+\subsection{C03. Ordinary terminal piece}
+Verify $A,P,-(AN+RP)>0$ on the two segments in F for $36i<a<1000$, dropping $t=0$ on the first. For $i\ge4$ also verify
+\form{}{\frac{a(a+1)-(a+1/2)(i-3/2)}{(d-1)(d-2)}
+ -\frac{(T_0-1)\cdot .90+1/1200+3/50}{T}>0 .}
+Cancel the four expressions, using $P/t$ on the first segment. For $[l,h]=[1,3]$ and $[4,27]$ use respectively the harmonic and terminal bounds. In each numerator and denominator substitute successively
+\form{}{a=\frac{36i+1000X}{1+X},\qquad
+i=\frac{l+hY}{1+Y},\qquad t=\frac{Z}{1+Z}.}
+Clear denominators at the current degree, updating the degree in $i$ after transforming $a$. Positivity of all coefficients is the unnormalized Bernstein test on the closed cube.
+
+\subsection{C04. Frozen terminal piece}
+Use $A_*,R_*$ for $A,R$ in F. Set $c=t_{k-1}(d-1)$ for $k\ge4$, $l=1-y,n=1-yv$, and
+\form{}{\begin{gathered}
+b_0=2+v c_-(y,v),\quad b=b_0+vw/l,\quad m=1-yb,\\
+p=lm,\quad t=3(8-w)/80,\quad R=r/k=nm+yvt,\\
+F=1+lb_0,\quad a^2=v/(yl),\quad \alpha=a/\sqrt{360},\\
+B=\min\{a^2/10,(4a^2/15-F\alpha)_+\}-v\Phi(w).
+\end{gathered}}
+By C01, $\tau=l(1-yb_0)$, $a^2=1/(s y^2)$, $\alpha=\sqrt{1000/s}/(600y)$. Thus
+\form{}{\begin{aligned}
+U'&=\frac{U}{k y^2}=(1-v)b-v[(1+lb)t+B],\\
+P'&=\frac P{k y^2}=t[(1-v)(ylb^2+2pb)-vpt]+(R-vp)B .
+\end{aligned}}
+For $k=2,3$, $\tau\ge1-3y$ and $w\le8$ give $p>.98$, a capped correction, $0\le b\le(2+8v)/l$ and $R-vp\ge(1-v)p$. Hence $B\ge v/(10yl)-12v/5>9.9$, giving $P'>0$ and $U'\le25/(8l)-vB<0$ directly.
+
+For $k\ge4$ use $y\in[1/12500,.06]$, $v\in[1/1500,1/4]$, $w\in[0,8]$ since $k\le.06\cdot25000$. Impose $1/25000\le yv\le1/1001$ and $1000yv\le l$. Rationalization gives
+\form{}{L_0=d(c-\tau)=\frac{2}{1-2yv}
+\left(\tau+\frac{\sqrt{l(l+yv)(1-2v)}}{n(\sqrt{1-v}+\sqrt{1-3v})}\right),\qquad
+L=L_0+w=d(c-p).}
+Use $g=0$ if $F\alpha\le a^2/6$ or $(F-vL_0)\alpha\ge4a^2/15$, else $g=\alpha L_0$. The parent cap, vanishing child correction and slope bound respectively give
+\form{}{\delta_s(c)\le\delta_s(\tau)+v y^2g.}
+Test exchange, then $P'>0$ and $U'<0$. On remaining boxes use this upper bound as $\delta'$ in F and verify $x=(\Lambda-z)/y>0$, $A=A_*/y^2>0$ and $AX+YP'<0$. The quantities \texttt{Xmp} and \texttt{AY} are
+\form{}{X=(N-dP)/(ky)-P',\qquad Y=(k+1)A+R_*/y,\qquad
+ AX+YP'=(A_*N+R_*P)/(ky^3).}
+Indeed put $f=T/k$, $h=H/k$ and $Z=(z-Tp)/y$. Then $x=fL-Z+b_*/y$ and \texttt{F1} equals $\Phi(w)+g+L(fL-2Z)-x^2/h$.
+
+\subsection{C05. Terminal switches in the large range}
+For both switch checks use
+\form{}{\begin{gathered}
+y=(j-1)/s,\quad t=1/(j-1),\quad X=x/y,\\
+a=1+y+yt,\ b=1+y,\ e=1+y-yt,\ m=1+yt,\\
+c=\sqrt{(1-t)/m},\quad w=\sqrt{1-2t},\\
+G=(2+y+yt+mc)/(ab),\quad V_*=(1-t+mc)/b,\\
+X_c=2mc/[b(1+w)],\quad L=(2p+X_c)/e,\quad X_m=c+\varepsilon/y .
+\end{gathered}}
+The knot formulas give $p=1-yG=m(1-yc)/(ab)$, $p'=p+ytL$ and
+\form{}{T=e/t,\quad tz=ap+ytX,\quad tr=(1+t)bp+ytX,\quad
+tu_j=ytG+yV_*,\quad z-Tp'=y(X-X_c).}
+Here $\varepsilon$ bounds $\epsilon_+$ and $0<X\le X_m$. Put $p_1=yV_*^2/a+2pV_*$, $p_2=-pt$. By substitution $tP/y^2=(ap+ytX)\delta/y^2+X(p_1+p_2X)$. Both checks establish $p_1+p_2X_m>0$, hence $P>0$.
+
+For $j/d\le.06$ use $(y,w)\in[0,1/15]\times[0,1]$ since $y<3/47$. Otherwise use $[1/16,1/2]\times[49/50,1]$ by $y>(.06d-1)/(.94d)>1/16$, $j\ge61$ and H. For the respective $\chi$ in G use
+\form{}{(F_*,X_m)=(\Phi(\chi)-Gb^2L/60,c+G/120),\quad (0,c).}
+\form{}{q=p'-\chi/(d-1),\quad \lambda=q-p=yt\ell,\quad
+\ell=L-\chi/b,\qquad \nu=\frac{j-1}{(d-1)^2}=\frac{y^2t}{b^2}.}
+Check $\ell>0$, giving $0<p<q<p'$ and thus the terminal child. In the first domain $D(p'-p)/60=\nu Gb^2L/60$, so both child bounds are $g_{j-1}(d-1,q)+\delta-\nu F_*$.
+
+Set $C_0=g_j(d,p)$, $R_0=-jD-3pu-C_0+2\lambda r$ and $R=R_0-\delta$. Subscript zero drops the parent correction. The coefficient $A$ is independent of it. The code uses $a_i,b_i,q_i$ for power coefficients of the following linear functions of $X$,
+\form{}{A/y^2,\qquad [(d-1)A+R_0]/y,\qquad t[N_0-(d-1)P_0]/y .}
+Use $z-Tp=2yp+x$, $mc^2=1-t$ and $N=N_0+(d-1)r\delta$ to obtain
+\form{}{\begin{aligned}
+AN+RP&=\frac{y^3}t h(X)+\frac yt W(X)\delta-z\delta^2,\\
+h(X)&=(a_0+a_1 X)(q_0+q_1 X)+X(p_1+p_2 X)(b_0+b_1 X),\\
+W(X)&=pb(a_0+a_1 X)+(ap+yt X)(b_0+b_1 X)-yX(p_1+p_2 X).
+\end{aligned}}
+Check $a_0+a_1 X>0$ and negative Bernstein coefficients on $[0,X_m]$ for $h$ and, in the first domain, $W$. Here $h(0)=-a_0py(1+t)^2/a<0$ uses only true $y>0$.
+
+\subsection{C06. Terminal switches in the small range}
+For $s<1000$ take $[1/500,1/2]^2$ in $y,t$ with $yt\ge1/1000$, since $yt=1/s$ and $y,t\le1/2$. If the interval for $p$ touches $[.84,.90]$ use $\varepsilon=1/1200$ on the whole box, otherwise use zero. Check $(1+t)bp>t$, giving $r>1$.
+
+For $0\le X\le\min(X_m,X_c)$ take $l=0$. For $X_c\le X\le X_m$ take $l=y(X_m-X_c)_+$. Put $W=l/y$ and
+\form{}{\begin{gathered}
+\mathcal P=tP/y^2,\quad \mathcal F=t[N-(d-1)P]/y-\mathcal P,\\
+\mathcal A=A/y^2,\quad \mathcal C=\mathcal A+[(d-1)A+R]/y .
+\end{gathered}}
+Then
+\form{}{t(AN+RP)/y^3=\mathcal A\mathcal F+\mathcal C\mathcal P.}
+The indices of \texttt{P,F,A,C} are powers of $X$. First set $l=0$ and omit the correction difference. Then $\mathcal A$ decreases in $X$, so check positivity at $X_m$. Adding $a',r'$ to $A,R$ by the constant or affine estimate in G increases $\mathcal A,\mathcal C$ by $a'/y^2$ and $a'/y^2+[(d-1)a'+r']/y$. For the affine estimate also check $.84\le p\le.90$, $100y\le7$ and $ap-t/2\ge.84e$. In both cases $a'\ge0$. Clipping adds respectively
+\form{}{tW^2/e,\qquad [(t+b)W^2+W(ytG+yV_*)]/e .}
+Since $X\ge0$, upper endpoints of the quartic coefficients give an upper polynomial. Verify negative Bernstein coefficients on enclosures of the two $X$ ranges, bisecting by midpoint de Casteljau subdivision at most six times and requiring all children to pass.
+
+\section{The extra site}
+\subsection{\cert{07}. The positive anchor root}
+Use (J1)--(J2) of Appendix J at $s=b/\sqrt\gamma$.
+Relax to $1/2\le b\le1,\ 0\le f\le1,\ A=f-b\lambda\ge0$ and put
+\[
+ t=P\lambda,\quad x=1/P,\quad \gamma=1-b(1-\lambda)x,\qquad
+ K_b=bt-f(1-f).
+\]
+For $k=2$ take $P=2-f$, $1/3\le\lambda\le1$, $3\lambda\ge1+f$
+since $n\ge3$. In this branch the script's third input is $\lambda$.
+For $k\ge3$ take $0\le x\le1/2,\ x(3-f)\le1,\ \lambda=tx\le1$.
+From $n-P\ge1+f$ get $t\ge(1+f)/(1+x(1+f))\ge2/3$.
+If $t>13/2$ then $K_b>3$ and $s z_0>1/8+\sqrt{3+1/16}/2=1$
+while $g f+g^2/\gamma\le1/2+3/8$. Thus only $t\le13/2$ needs testing.
+The verifier clips $A$ at zero, checks $\gamma,K_b>0$ before taking
+roots and uses (J2) multiplied by $2g$ only for $k=2$.
+It takes $M=2$ if $R_0\sqrt\gamma>\gamma-g$ throughout the box and
+$M=1$ otherwise. Each surviving box satisfies either the stronger
+$s z_0>gf+g^2/\gamma$ or (J1) directly. The real parameters have $g>0$.
+The first test avoids dividing by $g+a$ on a boundary box containing zero.
+
+\section{Moment constructions}
+\subsection{Signs and exterior sampling in Appendix L (\cert{08}, \cert{09})}
+Use rational arithmetic, enclosing square and cube roots by testing adjacent grid points by integer powers. For nonnegative arguments upper-bound the exponential by a Taylor sum with geometric remainder and upper-bound its reciprocal by the reciprocal of a partial sum. For fixed $a$ the positive series for $B,U,\Psi$ in (A) increase with $r$. Use upper endpoints for $r$ and lower endpoints for $t/\sqrt A$.
+For $c=3.25^2-6$ use $48\exp(-c/2)/216<.02271$ and $16(15\cdot.02271)^3<1$. For the two mixtures take $(\eta,\nu_*,c_{\max})=(.06,.006,1.672)$ and $(.08,.0058,1.709)$. Using $\pi<22/7$ and $c_{\max}^3\nu_*\cdot.55/6<.003$ gives trace losses below $.938$ and $.942$, density bounds $4.08$ and $4.16$ (attachments \cert{08}, \cert{09}).
+The first mixture uses $a=6.1^2/2$ and $4.08\cdot9\sqrt{a\exp(1-a)}<.06$. For the second mixture one adds $.08$ to the upper density bound to account for replacing $P$ by $|P|$ on the bad set, hence the coefficient $4.24$ in Appendix L.
+
+In (A) use $(b,A,t,a)=(.0058,.0058\cdot.364,.186,2.8)$ for the candidate mass, giving multiplier below $.213$. Thus $\epsilon=.22$ works. In each unit direction $\sum p_i\|g_i\|^2\le1.065\cdot.17<.182$. Since $\cos(\pi/8)>.923$, the eight directions use $(.071,.182,.923\cdot2.80,3.9)$ and the count uses $(1,.32T,3.5\sqrt T,4.5)$, worst at $T=440$. Their multipliers are below $.000384$ and $.000035$. Their sum counting all directions is below $.0032$ and $4.24\cdot.0032<.08(1-2\epsilon)(1-\epsilon)$.
+
+\subsection{Initial grouping in Appendix M (\cert{08})}
+Write $n_0=.84/.0342^2$. With $\delta/e\le1.89-2e$ use
+\form{}{2k_1\le\frac{2(4.57-2e)e}{.9986+5.36e}<.265,\qquad
+\frac{2.33}{1+2.33/n_0}-.265>2.05,\quad 2.33+.265<2.60}
+The first quotient increases on this range. Put $\rho=.5/(2.05x)$, $R=(2-\rho/2-\sqrt{1-\rho})/\sqrt{2.05}$. For $u_j\le0$ use $(\delta/e)^2+1/(ne^2)\le1.89^2$ to get $R+3.25\cdot1.89e<x$. On $u_j\in[0,2.68e]$ convexity reduces both estimates to endpoints,
+\form{}{R+3.25\sqrt{1/n+u_j^2}<1+u_j,\quad
+1+u_j+R+3.25\sqrt{1/n+u_j^2}<2.18 .}
+Thus integer support is in $[0,\lceil2.18T_j\rceil]$ and $1/.133>2\cdot2.18+4/2.05$ suffices for splitting.
+
+\step{Insufficient bias}
+When $C<0$ we know $B_c<2.60(v+\delta)$.
+If $\delta/e\ge1.48$ then by (26)
+\form{}{\frac{ne^2}{\delta/e}\le\frac{1+e^3}{a}+
+\frac{2.60\cdot4.57 e^2}{1.48^2}<1.019 .}
+Testing $t=\delta/2$ gives $(\delta/e)^3\le8(1-\delta)^3(1-1/2.038)$. Thus $\delta<.07,\ \delta/e<1.605(1-\delta)$, also when $\delta/e<1.48$. Hence $r_0/e<1.74$ and by (26),
+\[
+ V_b/a^2<3.48e\cdot2.60(1.605+2.68)e/a^2<.112 .
+\]
+Indeed in the equal-list test $T=d\delta/2$, $|b(\delta/2)|\ge\delta/[2(1-\delta)]$, and $T/n\ge1/2.038$ in the first case. Now $4t_0<.5$ and $8t_0(1+1.74e/a)<.69$. After splitting, $-.071<\theta_i<.082$ gives $h_i^2<.006$ and $\sum p_i h_i^2\le2\sum\lambda_i\theta_i^2/(.69\cdot.929)<.35$. Use (A) for the candidate mass and negative count direction with $(.006,.006\cdot .35,.20,3)$ and $(1,m_0,3.9\sqrt{m_0},3.5)$. Even $n>389$ gives multipliers below $.088,.136$, total below $1/2$, and $m_0-10\sqrt{m_0}>2n$. Preserve pairwise independence on their common good set by the density argument in Appendix L.
+
+\step{Compensation}
+For (25) use the first comparison below with the coarse compensation bound and $x>.935$ in the second.
+\form{}{\left(2.60+\frac1{4(.935-.5/2.05)}\right)4.57^2<79,\qquad
+\frac{.935-79e^2}{12.4e^2}-2.60>55.}
+Since $\max(2\cdot2.30\cdot2.68,4\cdot2.68^3/(27\cdot.38))<12.4$, (26) gives $A/(v-r)>55$. Hence
+\form{}{x-V_b<\left(2.60+2.60^2/55+
+\frac{(1+2.60/55)^2}{4(.935-.5/2.05)}\right)2.25(ew)^2
+<7.1(ew)^2.}
+
+\subsection{Uniform contractions in Appendix N (\cert{08})}
+The peak identity gives $Z<1.51$ by $1.51(3-2\cdot.052)/(1+2\cdot.052)>3.79$, and $V_b>.935-79e^2$ gives $Z>.49$, $L<.25$ by $w/Z\le2(1+4.60e)$ and $V_b\le Zw^2$.
+By $(d+1)t_0\le n$ and (12), $q\le z/t_0=(1+(2-4p)z)/(3-2z-2p)$. The bound $(1+(2-4p)z)/(3-2z-2p)$ increases in $p,z$ since the derivative numerators are $2(1-2z)^2,8(1-p)^2$, so use right endpoints.
+Partition $p\in[0,.85]$ into $357$ closed intervals of width $1/420$. Write subscripts $\pm$ for interval endpoints. Initialize $Z\in[.49,1.51]$, $q\in[p_-^2,.81]$ and $L_+=\min(.25,K\cdot.0342^2/Z_-)$. Perform at most three updates per interval. With $b=\min(.052,.0342Z_+)$ enclose $w/Z\in[a_-,a_+]$ using (12) and $z\in[0,b]$. Update $q_+$ by the budget at $p_+,b$ and intersect the interval for $q$ with $[p_--\xi,p_++\xi]$ using $\xi^2=L_+\max_{[q_-,q_+]}q(1-q)$ from (13). Discard empty intersections or $q_+\le p_-^2$ since $J>0$. Set $M=1-p_-^2/q_+$. By $x-J\le LZw^2$ and $P(z)\le x$,
+\[
+ \frac{.935}{(M+L_+)a_+^2}\le Z^3\le\frac{1-q_-}{(1-p_+)^2a_-^2}.
+\]
+Update $Z,L_+$ accordingly. All updates are necessary conditions and require no convergence. Evaluate the bounds in Appendix N with $1/(ne^2)=q/Z$, $s=z(1+l)$, $q'=q(1+l)$ and $(d-m_0)/d\le L$. In the following table $H$ bounds $b_-/2$ and the last column bounds $|Y_j/T_j-1|$.
+\[\begin{array}{c|ccccccc}
+K&f&P&g&R_*&H&K_{\mathrm{new}}&\text{shift}\\
+7.1&.047&4.19&.060&.050&.32&2.76&.997\\
+2.8&.070&3.45&.0535&.016&.18&1.34&.997\\
+1.36&.074&3.35&.052&.008&.15&.985&.994
+\end{array}\]
+For each row take $L_*=.00191K$, compute $b_\pm,D_*,W_*,U$, and use $Z>.60$ in $f_0$. Check $b_+<.78$, $f_0<.16$, $f_0+R_*<.17$, $1.065(f_0+\sqrt{4Lf_0})/.85<.32$, $P^2/299<.07$, and $1/.133>4+4/(P-.17)$. For high groups use $1.24+(P+.10)D_*\cdot1.91/190<2.68$ for their relative bias divided by $e$. Insert $g$ in (S) with $\|N\|\le1/.765$ and $x\|N\|\le1+.17/.765$ for the last column.
+
+At $K=1$ enclose $F=1-p-l/[2(1-\alpha l)]$ from Appendix N and use
+\form{}{\frac{F}{1-q'}\ge
+1-\frac12\left[\left(1+\frac{q|l|}{1-q'}\right)|l|
++\frac{\alpha l^2}{(1-\alpha l)(1-q')}\right].}
+to bound $\lambda$. For $h$ use $Zw^2\ge(.935-K(.0342w_+)^2)/M$. For $D/d$ use $4L/(1+l)^2$. With $h=\lambda P(s)\le\lambda$ this yields (30), $1/n<.68e^2$, $r/e<1.24$, $\alpha<.070$ and the central norm bound $.053$ using negative half-width $.185$.
+
+\subsection{C09. Central grouping and the last layer}
+All equation tags here refer to the paper. The first routine of \cert{09}
+supplies the exterior and sign estimates used in Appendix L.
+The remaining routines use rational upper and lower bounds, enclosing
+square roots by consecutive multiples of $10^{-12}$ whose squares bracket the input.
+
+\step{The chord estimate}
+In \texttt{curvature} take $v=T'/d$, $|T'-T|\le1.11$.
+Equation (30) gives $b(v)\le-.66e$, $T'b(v)<-1$ and $1+f'(v)\ge x$.
+The ratios $v/s,|b(v)/b_s|$ are at most $1.003$ and
+$b'(v)/b'(s)\le1.001$. Since $f''(v)=2b'(v)/(1-2v)$,
+\[
+ TV_0''(T')=-2xq'-2T f'(v)^2-2T f(v)f''(v).
+\]
+The positive term is at most
+$4\lambda P(s)\cdot1.003^2\cdot1.001/(1-2\cdot.0305\cdot1.003)$,
+where $P(s)=Tb_s^2/(1-q')\le x$.
+We have $f'(s)=|b_s|(\lambda/(1-q')-1)$, hence
+$|f'(s)|\le |b_s|$. Replacing $f'(v)$ by $f'(s)$ in the negative
+square costs at most $4T|b_s|\cdot2.54\cdot1.11e^3<.47e$ in the upper bound.
+The two negative terms therefore sum to at most
+\[
+ -2P(s)\left[q'+\frac{(1-q'-\lambda)^2}{1-q'}\right]+.47e
+ \le-2P(s)(1-\lambda)^2+.47e.
+\]
+Combining gives $TV_0''(T')<2$ and a chord error below
+$2\cdot1.07^2/(8T)<.287/T$.
+
+\step{Support and splitting}
+Use \texttt{support} and \texttt{groups\_and\_density} with the rows
+of Appendix O separately. In (32), $R(y)\ge.75-y/4$ for $0\le y\le\Delta$
+by monotonicity in $\alpha$, and $R\ge.75$ for negative $y$.
+The respective bounds on $\sigma$ for trimming are $.0155,.093$.
+The trace is below $.17$, $T_C>398$, and (S) bounds the relative
+shift including the bias by
+\[
+\begin{aligned}
+ &.053(1+2.80/.765)+3.25\sqrt{.053^2(1+.17/.765)+.25/398^2}\\
+ &\qquad +(2-\sqrt{1-.5/(.935\cdot6.70)})/\sqrt{6.70}+1/398<.85 .
+\end{aligned}
+\]
+The central total departs from its conditional mean by at most
+$3.25\sqrt{T_C}+1$. Adding the exterior bound gives at most
+$(1+.065+.053\cdot2.80/.765)T+6.75\sqrt T+1<n$ low selections.
+Each central group contains at least $6.70/[(2-v)s]$ sites.
+In (33), $\max t_i\le(1+R)\bar t$ and the range of
+$t_i(b_i-u_j)$ is at most $\max t_i\,\omega_j$.
+The tuples of lower bound for $m$ and upper bounds for
+$Z_*,R,A_*$ are $(190,1.042,.022,.883)$ and $(150,1.276,.112,.705)$.
+For $y\ge2$, $c_2/q_2\ge1-22/148>.84$. For $y\le2$,
+$2R+A_*\le.929$ and the second cost is below $.041$.
+For $3\le y\le13$ evaluate (34) at $3,13$ and (35) at $13$,
+giving respective upper bounds $.851,.120$.
+
+\step{The gap comparison}
+By (32), $\sum\omega_j^2\le b_*^2w_C^2/12$ and
+$\osc(u_C)\le b_* w_C$. After multiplication by $H_0$ the first and
+third costs in (20$'$) are bounded together by
+\[
+ sD_*\, .000552\, b_*^2\frac{2}{f_0}
+ \left(\frac{c_\tau^2}{12}+.30\right)\le C_*sD_* .
+\]
+In \texttt{comparison} use $U\le b'(s)ds^2\sigma^2/.824$.
+The middle cost after the same multiplication is bounded by
+\[
+ \frac{1-V/(xH_0)}{4(1-\alpha_C)}(1+r_*\sigma)^2.
+\]
+The part independent of $r_*\sigma$ minus $1/4$ equals
+\[
+ \frac{(T/T_C-1)/4+(1/4-V)/(1-q')}{4xT(1-\alpha_C)}.
+\]
+Since $\alpha_C<.002$ and $V\ge1/4-.287/T$, the coefficients of
+$1/T$ and $\sigma$ in the excess are at most
+\[
+ \frac{(1/c_T-1)/4+.287/(498\cdot.42)}{4\cdot.935\cdot.998},
+ \qquad \frac{2r_*+r_*^2\sigma_0}{4\cdot.998},
+\]
+giving (36). Now $1/(Ts)\le e/.583^2$ and
+$\sigma/(sD)\le\sqrt{e/D}/.583$ for $D>0$.
+For (37) the two left endpoints are $.4$ and $.33$ and the common
+right endpoint is $.824/.544$, where the affine part of $G$ meets
+its constant part. Test the affine formula at each endpoint.
+The final bound follows from
+\[
+ V<1/4+.018/498+.16\sqrt{.16/25000}
+ +(.108+1.544\cdot.544/.824)\cdot.0305\cdot.16<.60 .
+\]
+
+\step{Regression and the last layer}
+In \texttt{last\_layer}, $b'(s)\ge a-2\delta>.86$, and
+$b'(t)\le(1-2s)/(1-2\cdot1.4s)^2<1.19$ for $t\le1.4s$ since
+$b_s<0$. Thus $|B_0|\ge.665\cdot.583/e>2$, $U\le.21s^2$ and
+$B=B_0+U<-1$. Use $|B|s b'(s)\le h\le.544$ in (5) to get
+\[
+ |w_i|/t_i\le(V+|B|U)/T+.544(1-2s)|d_i|/(1-2t_i)
+ \le .0013+.559|d_i|.
+\]
+On $E$ we have $\|g_i\|^2\le e^2/.84+.065^2<.0057$, so
+$xI-\sum_E t_i g_i g_i^\top\succeq.930 I$.
+Since $\sum_E|X_i-p_i|\le2.856$, the exterior inverse formula yields
+$\sum_E t_i|L_i|\le(2.856/.935)(1+.856\cdot.0057/.930)<3.08$.
+Separating the contributions from $X_i$ and $p_i$ gives
+\[
+\begin{aligned}
+ |D_A|&\le .0013\cdot3.08+\frac{.559}{.935}\left[\sqrt{.32}
+ +(1+.0057\cdot2.856/.930)(\sqrt{26\cdot.16}+.16)s\right]<.387,\\
+ \EE D_A^2&\le\sum_E w_i^2/(.930t_i)
+ \le(1.4s/.930)(.0013\sqrt{26}+.559\cdot.4)^2<.0025 .
+\end{aligned}
+\]
+For the centered norm bounds on $C$, the secant coefficient of $w$ is at
+most $.0013+.544\cdot1.079(1-2s)/(1-2\cdot1.079s)<.593$ by (5).
+Since $M_{ij}=-t_i[(x/n)t_j+b_i f(t_j)]$ across $E,C$, the regression
+coefficient is at most $3.08\cdot.0057<.018$. This gives
+$1.065+.018+4.06(.593+.387\cdot.018)<3.52$ for $\eta$.
+In (F) the common scale for $\Lambda$ is at most
+$s(.041+\sqrt{.041^2+1.011\cdot.0305\cdot.16})<.123s$.
+Also $c_2\ge q^2(1-1/k)(1-2q)\ge.93q^2$.
+With $m\ge24974$ the resulting lower bound on the margin is
+\[
+ 1-\frac{2.01\cdot3.52\cdot.123}{.946}
+ -\frac{(2\cdot1.066^2+33\cdot.066^2)\cdot.123^2}{2\cdot.93\cdot.946^2}
+ >.058.
+\]
+
+\step{Reproduction}
+In \texttt{certificates/} run \texttt{python -B -X utf8 verify.py} with
+assertions enabled. See \texttt{README.md} for dependencies and
+\texttt{verification.log} for the complete output.
+\end{document}

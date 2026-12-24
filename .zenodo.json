@@ -1,0 +1,28 @@
+{
+  "title": "Sharp Mean Selection for Every Dimension and Budget: Verification Code",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Gao, Mingyuan"
+    }
+  ],
+  "version": "1.0.0",
+  "description": "<p>This software accompanies Mingyuan Gao’s preprint <a href=\"https://doi.org/10.5281/zenodo.25588802\"><em>Sharp Mean Selection for Every Dimension and Budget</em></a>. It reproduces the nine finite comparisons C01–C09 used in the computer-assisted proof. The scripts check the comparisons under the analytic assumptions derived in the paper. They do not constitute a formal verification of the proof.</p><p>Appendix Q maps each comparison to a Python script. The computational supplement gives the reductions and parameter ranges. The certificates directory contains the scripts, dependency list, verification log and checksums.</p><p>The verification code is licensed under the MIT License. The preprint and its LaTeX source are licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>.</p>",
+  "related_identifiers": [
+    {
+      "identifier": "https://doi.org/10.5281/zenodo.25588802",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint"
+    }
+  ],
+  "access_right": "open",
+  "license": "mit",
+  "language": "eng",
+  "keywords": [
+    "mean selection",
+    "data selection",
+    "dependent rounding",
+    "moment problems",
+    "computer-assisted proof"
+  ]
+}

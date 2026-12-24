@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "Bibliographic information for the preprint and its verification software."
+type: software
+license: MIT
+title: "Sharp Mean Selection for Every Dimension and Budget: Verification Code"
+version: "1.0.0"
+authors:
+  - family-names: Gao
+    given-names: Mingyuan
+    email: ustc3919@mail.ustc.edu.cn
+abstract: >-
+  Python scripts for reproducing the nine finite comparisons C01–C09
+  in the computational supplement. Appendix Q maps each comparison
+  to its script and the corresponding part of the proof.
+keywords:
+  - mean selection
+  - data selection
+  - dependent rounding
+  - moment problems
+  - computer-assisted proof
+# Add the software DOI at the top level after the release is archived.
+preferred-citation:
+  type: unpublished
+  authors:
+    - family-names: Gao
+      given-names: Mingyuan
+  title: "Sharp Mean Selection for Every Dimension and Budget"
+  year: 2026
+  notes: "Preprint"
+  license: CC-BY-4.0
+  doi: "10.5281/zenodo.25588802"
