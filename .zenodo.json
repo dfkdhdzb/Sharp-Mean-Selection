@@ -1,28 +1,32 @@
 {
-  "title": "Sharp Mean Selection for Every Dimension and Budget: Verification Code",
-  "upload_type": "software",
+  "title": "Sharp Mean Selection for Every Dimension and Budget",
+  "upload_type": "publication",
+  "publication_type": "preprint",
   "creators": [
     {
       "name": "Gao, Mingyuan"
     }
   ],
-  "version": "1.0.0",
-  "description": "<p>This software accompanies Mingyuan Gao’s preprint <a href=\"https://doi.org/10.5281/zenodo.25588802\"><em>Sharp Mean Selection for Every Dimension and Budget</em></a>. It reproduces the nine finite comparisons C01–C09 used in the computer-assisted proof. The scripts check the comparisons under the analytic assumptions derived in the paper. They do not constitute a formal verification of the proof.</p><p>Appendix Q maps each comparison to a Python script. The computational supplement gives the reductions and parameter ranges. The certificates directory contains the scripts, dependency list, verification log and checksums.</p><p>The verification code is licensed under the MIT License. The preprint and its LaTeX source are licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>.</p>",
+  "version": "2.0",
+  "publication_date": "2026-12-25",
+  "description": "<p>A teacher selects n examples with repetition from a finite data set in Euclidean space. For every dimension and budget, the sharp worst-case loss ratio is the maximum of at most n algebraic expressions.</p><p>This repository contains the PDF and LaTeX source of <a href=\"https://doi.org/10.5281/zenodo.25634121\">version 2.0</a>. Analytic proofs replace the finite computations in the first version.</p>",
   "related_identifiers": [
     {
-      "identifier": "https://doi.org/10.5281/zenodo.25588802",
-      "relation": "isSupplementTo",
+      "identifier": "10.5281/zenodo.25634121",
+      "relation": "isVariantFormOf",
       "resource_type": "publication-preprint"
     }
   ],
   "access_right": "open",
-  "license": "mit",
+  "license": "cc-by-4.0",
   "language": "eng",
   "keywords": [
-    "mean selection",
-    "data selection",
-    "dependent rounding",
-    "moment problems",
-    "computer-assisted proof"
+    "Mean selection",
+    "Data selection",
+    "Learning theory",
+    "Dependent rounding",
+    "Moment problems",
+    "Discrete geometry",
+    "Convex geometry"
   ]
 }
