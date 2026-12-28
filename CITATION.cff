@@ -1,25 +1,9 @@
 cff-version: 1.2.0
-message: "Please cite version 2.0 of the preprint using the DOI below."
-title: "Sharp Mean Selection for Every Dimension and Budget"
+message: "Please cite this manuscript as a version 3.0 research draft."
+title: "Sharp Mean Selection by Adjacent Rounding"
 authors:
   - family-names: Gao
     given-names: Mingyuan
     email: ustc3919@mail.ustc.edu.cn
-version: "2.0"
-date-released: 2026-12-25
-doi: "10.5281/zenodo.25634121"
-url: "https://zenodo.org/records/25634121"
+version: "3.0"
 license: CC-BY-4.0
-preferred-citation:
-  type: unpublished
-  title: "Sharp Mean Selection for Every Dimension and Budget"
-  authors:
-    - family-names: Gao
-      given-names: Mingyuan
-  year: 2026
-  version: "2.0"
-  publisher:
-    name: Zenodo
-  notes: "Preprint, version 2.0"
-  doi: "10.5281/zenodo.25634121"
-  url: "https://doi.org/10.5281/zenodo.25634121"

@@ -1,4 +1,4 @@
-Sharp Mean Selection for Every Dimension and Budget
+Sharp Mean Selection by Adjacent Rounding
 Copyright (c) 2026 Mingyuan Gao
 
 The paper and its LaTeX source are licensed under the Creative Commons
@@ -7,9 +7,11 @@ Attribution 4.0 International License (CC BY 4.0).
 License summary: https://creativecommons.org/licenses/by/4.0/
 Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode
 
-For attribution, please credit Mingyuan Gao, cite the paper and link to
-https://doi.org/10.5281/zenodo.25634121. Include the license link and
-indicate any changes.
+For attribution, please credit Mingyuan Gao, cite version 3.0 and link to
+the paper. Include the license link and indicate any changes.
+
+The earlier version 2.0 is archived at
+https://doi.org/10.5281/zenodo.25634121.
 
 The verification software distributed with version 1.0 retains its
 original MIT license. It is archived separately at

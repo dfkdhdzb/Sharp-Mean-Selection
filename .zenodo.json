@@ -1,5 +1,5 @@
 {
-  "title": "Sharp Mean Selection for Every Dimension and Budget",
+  "title": "Sharp Mean Selection by Adjacent Rounding",
   "upload_type": "publication",
   "publication_type": "preprint",
   "creators": [
@@ -7,13 +7,12 @@
       "name": "Gao, Mingyuan"
     }
   ],
-  "version": "2.0",
-  "publication_date": "2026-12-25",
-  "description": "<p>A teacher selects n examples with repetition from a finite data set in Euclidean space. For every dimension and budget, the sharp worst-case loss ratio is the maximum of at most n algebraic expressions.</p><p>This repository contains the PDF and LaTeX source of <a href=\"https://doi.org/10.5281/zenodo.25634121\">version 2.0</a>. Analytic proofs replace the finite computations in the first version.</p>",
+  "version": "3.0",
+  "description": "<p>Given a finite multiset in Euclidean space, how accurately can the average of n selections with replacement approximate its mean? This preprint gives the sharp squared error normalized by the variance for all positive dimensions and budgets.</p><p>Version 3.0 retains the sharp formula from version 2.0 and gives a 20-page proof using adjacent rounding. A piecewise quadratic bound treats all dimensions together. Two moment results on the Boolean cube and on fixed-size subsets supply a full-support distribution for the rigidity argument.</p>",
   "related_identifiers": [
     {
       "identifier": "10.5281/zenodo.25634121",
-      "relation": "isVariantFormOf",
+      "relation": "isNewVersionOf",
       "resource_type": "publication-preprint"
     }
   ],

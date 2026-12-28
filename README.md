@@ -1,38 +1,43 @@
-# Sharp Mean Selection for Every Dimension and Budget
+# Sharp Mean Selection by Adjacent Rounding
 
-**Mingyuan Gao** · [Email](mailto:ustc3919@mail.ustc.edu.cn) · Preprint, version 2.0 · December 25, 2026
+**Mingyuan Gao** · Version 3.0 · Research preprint
 
-[Read the paper (PDF, 35 pages)](Sharp-Mean-Selection.pdf) · [LaTeX source](Sharp-Mean-Selection.tex) · [Zenodo record](https://zenodo.org/records/25634121)
+[Read the paper (PDF, 20 pages)](Sharp-Mean-Selection.pdf) · [LaTeX source](Sharp-Mean-Selection.tex) · [Version 2.0 on Zenodo](https://doi.org/10.5281/zenodo.25634121)
 
-How well can a teacher convey the mean of a finite data set in Euclidean space by selecting exactly *n* examples, with repetitions allowed? We determine the sharp worst-case ratio of the minimum squared loss at the selected mean to the loss at the full mean. For every dimension and budget, the ratio is the maximum of at most *n* algebraic expressions.
+How well can the average of exactly $n$ selections with replacement approximate the mean of a finite multiset in $\mathbb{R}^d$? Theorem 1 gives the sharp squared error normalized by the variance for every positive dimension $d$ and budget $n$.
 
-## What changed in version 2.0
+## What changed in version 3.0
 
-The main results are unchanged. Analytic arguments now replace the computer-assisted steps in the first version. The paper has been reduced from 46 to 35 pages. The proofs require no verification scripts or external computational certificates.
+The previous title was *Sharp Mean Selection for Every Dimension and Budget*. The sharp formula is unchanged. The proof now takes 20 pages, down from 35 in version 2.0.
 
-The [first preprint](https://doi.org/10.5281/zenodo.25588802) and its [verification software](https://doi.org/10.5281/zenodo.25589656) remain available for readers reproducing the earlier computations.
+- A piecewise quadratic bound treats all dimensions together, removing the split at dimension 25,000.
+- The same quadratics give the upper bound and the examples attaining the sharp bound in the weighted formulation.
+- Two moment theorems connect a distribution on the Boolean cube to a full-support distribution on fixed-size subsets. The resulting rigidity argument rules out a violation of the bound.
 
-## Reading guide
+## Reading the proof
 
-| Pages | Sections | Topic |
+| Pages | Result | Role |
 | --- | --- | --- |
-| 1–2 | 1 | Main results, candidate roots and sufficient conditions |
-| 3–10 | 2–4 | Contact conditions, conditional deletion and interpolation for dimensions up to 25,000 |
-| 11–17 | 5–6 | The harmonic bound and moment constructions |
-| 18–29 | 7–10 | Grouping, concentration and the final fixed layer |
-| 30–35 | Appendix A | Elementary inequalities and calculations |
+| 1–3 | Theorem 1 and (B) | Reduce selection to rounding and give matching lower bounds. |
+| 3–6 | Theorem 2 and (D) | Use full support to force rigidity. Preserve the kernel while varying the geometry. |
+| 6–8 | Theorem 3 and (P0) | Reduce the desired inequality to junctions of consecutive quadratics. |
+| 8–11 | (I), (T1) and (T2) | Condition on inclusion, remove one site and exclude the first small layers. |
+| 11–16 | (T3)–(T11) | Move the radius at fixed marginals, then repeat the conditional comparison at a new price. |
+| 16–17 | Section 6 | Use both outcomes of conditioning to bound the signed correction. |
+| 17–18 | Theorem 4 | Realize a signed rank-one correction on the Boolean cube. |
+| 19–20 | Theorem 5 and conclusion | Pass to a fixed-size layer and apply Theorem 2. |
 
-Section 3.5 and Appendices A.1–A.4 give the variance comparison. Section 4.3 and Appendix A.5 derive the exact interpolation remainder and bound the cost of rounding. Appendix A.7 bounds the central group norms by convexity and concavity.
+Theorems 4 and 5 can be read independently of the price estimates. The final application begins on page 20.
 
 ## Related work and development
 
-Building on [Xi Qin’s lower bounds for adjacent counts](https://zenodo.org/records/23590264), I conjectured the general formula and proved it for all sufficiently large dimensions, uniformly in the budget, before encountering [Qian Sun’s work](https://zenodo.org/records/25336624). Sun’s work subsequently motivated my study of exchange constraints. The present paper derives the reduction and contact conditions in Sections 1–2 and treats the external anchor by conditional deletion in Section 3.
+Building on [Xi Qin’s lower bounds for adjacent counts](https://zenodo.org/records/23590264), I conjectured the general formula and proved it for all sufficiently large dimensions, uniformly in the budget, before encountering [Qian Sun’s work](https://zenodo.org/records/25336624). Sun’s work subsequently motivated my study of exchange constraints.
 
 ## AI assistance and verification
 
 I set the overall proof strategy and guided the development of the arguments. I used GPT-6.3 Astra and OpenAI Codex to help develop the proofs, check calculations and revise the manuscript. The paper is a research preprint awaiting independent review. The proofs have not been formalized in a proof assistant.
 
-## Compile the paper
+## Build the paper
 
 With pdfLaTeX, the `jmlr` class and its dependencies installed, run these commands from the repository root.
 
@@ -41,11 +46,13 @@ pdflatex -halt-on-error Sharp-Mean-Selection.tex
 pdflatex -halt-on-error Sharp-Mean-Selection.tex
 ~~~
 
-The source is self-contained. The second pass resolves cross-references.
+The source is self-contained. The second pass resolves cross-references. No verification scripts are required to compile the paper.
 
-## Citation
+## Citation and earlier versions
 
-Gao, Mingyuan (2026). *Sharp Mean Selection for Every Dimension and Budget* (Version 2.0). Zenodo. [https://doi.org/10.5281/zenodo.25634121](https://doi.org/10.5281/zenodo.25634121)
+Gao, Mingyuan. *Sharp Mean Selection by Adjacent Rounding*. Version 3.0, research preprint.
+
+The DOI for [version 2.0](https://doi.org/10.5281/zenodo.25634121) identifies the earlier 35-page preprint. The [first preprint](https://doi.org/10.5281/zenodo.25588802) and its [verification software](https://doi.org/10.5281/zenodo.25589656) are archived separately.
 
 ## License
 
