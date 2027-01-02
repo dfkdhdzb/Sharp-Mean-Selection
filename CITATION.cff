@@ -1,9 +1,10 @@
 cff-version: 1.2.0
-message: "Please cite this manuscript as a version 3.0 research draft."
+message: "Please cite this manuscript as a version 4.0 GitHub preprint."
 title: "Sharp Mean Selection by Adjacent Rounding"
 authors:
   - family-names: Gao
     given-names: Mingyuan
     email: ustc3919@mail.ustc.edu.cn
-version: "3.0"
+version: "4.0"
 license: CC-BY-4.0
+
